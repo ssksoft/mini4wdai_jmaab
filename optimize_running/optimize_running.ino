@@ -18,8 +18,12 @@
 //   シミュレーションでの結果（ニッケル水素、135 g、3 周）
 //     標準モーター 5.80 s（UE 6.08 s）／ マッハダッシュ PRO 5 周 6.43 s（いずれも完走）
 //
+//   v5（2026-12-04）：電池の電圧と IMU を入力にした車両モデルの制御を追加（SPEED_CTRL=1 で v4、0 で v2 の制御）
+//   v4（2026-12-04）：カーブで速度を測り、速すぎるときだけブレーキする制御を追加（SPEED_CTRL=0 で前の制御に戻る）
+//   v3（2026-12-04）：制御の数値をすべて BLE で変えられるようにした（下の PARAMS の表。書き込みは不要）
+//
 //   IMU の向き：シミュレーションと同じ「x 前、y 左、z 上」を前提にしています。
-//   基板の付け方が違う場合は BODY_FROM_SENSOR を直してください（確かめ方は runFastest.m の説明）。
+//   基板の付け方が違う場合は IMU_ROT_DEG を変えてください（確かめ方は runFastest.m の説明）。
 // ============================================================
 #include <Arduino.h>
 #include <Wire.h>
@@ -28,31 +32,75 @@
 #include <math.h>
 
 // ============================================================
-// 制御パラメーター（シミュレーションの lc_brake.py と同じ値・同じ意味）
+// 設定（BLE で変えられる。書き込みは不要）
+//   MATLAB から runFastest(10, BRAKE_S=0.10) のように渡す。渡さなかった値は、走行のたびに下の既定値に戻る。
+//   行を足す・消す・並べ替えるときは、runFastest.m の paramNames も同じ順に直す（食い違うと走行を始めない）
 // ============================================================
-static const float START_WAIT_S = 2.0f;    // 走り出す前のブレーキ静止（ジャイロのゼロ点を測る）[s]
-static const float RUN_DUTY     = 1.0f;    // 巡航デューティ 0..1（1 = 全力）
-static const float BRAKE_DUTY   = 0.0f;    // ブレーキ中のデューティ（0 = 全力ショートブレーキ）
-static const float BRAKE_S      = 0.12f;   // 登り口を検出してからのブレーキ時間 [s]
-static const float CLIMB_DPS    = 200.0f;  // 登り口と判定する機首上げの角速度 [dps]
-                                           //   v1 は 120。実機では発進時 150、カーブ 160 dps 前後の機首上げが出るため 200 に
-                                           //   （実機の登り口は 480〜750 dps、シミュレーションは 290〜370 dps）
-static const float REARM_S      = 0.7f;    // 同じ坂の別の段差を無視する時間 [s]
-static const float LEAD_DEG     = 30.0f;   // 2 回目以降、登り口の何度手前でブレーキするか [deg]
-static const float EARLY_S      = 0.12f;   // 手前ブレーキの長さ [s]
-static const float WINDOW_DEG   = 45.0f;   // 登り口の向きから ±この範囲の機首上げだけを登り口とみなす [deg]
-                                           //   v1 は 120。実機では 2 周後の向きのずれが約 30°、登り口の 60° 手前のカーブにも
-                                           //   段差の揺れがあるため 45 に
+static const float START_WAIT_S = 2.0f;    // 走り出す前のブレーキ静止（ジャイロのゼロ点を測る）[s]。これだけは固定
 
-// v2 で追加：発進時・カーブの段差での誤検出対策
-static const float LAUNCH_IGNORE_S  = 0.4f;    // 走り出してからこの時間は登り口を探さない（発進の機首上げを無視）[s]
-static const float FIRST_RAMP_DEG   = -172.0f; // スタート位置から見た最初の登り口の向き [deg]
-                                               //   （実機 -171°、シミュレーション -173°。スタート位置を変えたら直す）
-static const float FIRST_WINDOW_DEG = 90.0f;   // 最初の登り口は FIRST_RAMP_DEG ±この範囲でだけ探す [deg]
+static float RUN_DUTY, BRAKE_DUTY, BRAKE_S, CLIMB_DPS, REARM_S, LEAD_DEG, EARLY_S, WINDOW_DEG;
+static float LAUNCH_IGNORE_S, FIRST_RAMP_DEG, FIRST_WINDOW_DEG, RAMP_PERIOD_DEG;
+static float STUCK_S, STUCK_DEG, V_TARGET, V_CUTOFF, IMU_ROT_DEG;
+static float SPEED_CTRL, V_RAMP, V_MAX, CAP_DUTY, A_BRAKE, MARGIN_DEG, ZONE_DEG, RADIUS, TAU_S;
+static float HOME_V, HOME_DELAY_S, HOME_MAX_S;
+static float V_OUT, V_X, V_IN, GAIN, R_OUT, R_IN, K_MOTOR, KAPPA, DRAG, LEARN;
+static const uint8_t SEG_N = 8;
+static float SEG[SEG_N][3];                // 区間ごとの出力 {FROM, TO, DUTY}
 
-// IMU（センサーの軸）→ 車体の軸（x 前、y 左、z 上）。1 = センサー x、2 = y、3 = z、マイナスは逆向き
-//   例：基板を 90° 回して付けた（センサー y が前、センサー x が右）なら {+2, -1, +3}
-static const int8_t BODY_FROM_SENSOR[3] = {-1, -2, +3};   // 実機は基板が 180° 回った向き（2026-12-04 の全走行で確認）
+struct Param { const char *name; float *value; float def, lo, hi; };
+#define SEG_ROWS(n) {"SEG" #n "_FROM", &SEG[n - 1][0], 0.0f, 0.0f, 1440.0f}, \
+                    {"SEG" #n "_TO",   &SEG[n - 1][1], 0.0f, 0.0f, 1440.0f}, \
+                    {"SEG" #n "_DUTY", &SEG[n - 1][2], 1.0f, 0.0f, 1.0f}
+static const Param PARAMS[] = {
+  // 名前                 変数               既定値   最小     最大
+  {"RUN_DUTY",         &RUN_DUTY,          1.0f,    0.0f,    1.0f},    // 巡航の出力（1 = 全力）
+  {"BRAKE_DUTY",       &BRAKE_DUTY,        0.0f,    0.0f,    1.0f},    // ブレーキ中の出力（0 = 全力ショートブレーキ）
+  {"BRAKE_S",          &BRAKE_S,           0.12f,   0.0f,    1.0f},    // 登り口を検出してからのブレーキ時間 [s]
+  {"CLIMB_DPS",        &CLIMB_DPS,         350.0f,  50.0f,   1500.0f}, // 登り口と判定する機首上げ [dps]（実機の登り口 480〜750、発進 150、カーブ 160）
+  {"REARM_S",          &REARM_S,           0.7f,    0.0f,    3.0f},    // 同じ坂の別の段差を無視する時間 [s]
+  {"LEAD_DEG",         &LEAD_DEG,          30.0f,   -90.0f,  180.0f},  // 2 回目以降、登り口の何度手前でブレーキするか [deg]（-90 = 手前ブレーキなし）
+  {"EARLY_S",          &EARLY_S,           0.12f,   0.0f,    1.0f},    // 手前ブレーキの長さ [s]
+  {"WINDOW_DEG",       &WINDOW_DEG,        45.0f,   5.0f,    360.0f},  // 予測した登り口の ±この範囲の機首上げだけを登り口とみなす [deg]
+  {"LAUNCH_IGNORE_S",  &LAUNCH_IGNORE_S,   0.4f,    0.0f,    3.0f},    // 走り出してからこの時間は登り口を探さない [s]
+  {"FIRST_RAMP_DEG",   &FIRST_RAMP_DEG,    -172.0f, -1440.0f, 1440.0f},// スタートから見た最初の登り口の向き [deg]（右回りはマイナス）
+  {"FIRST_WINDOW_DEG", &FIRST_WINDOW_DEG,  720.0f,  5.0f,    720.0f},  // 最初の登り口は FIRST_RAMP_DEG ±この範囲でだけ探す [deg]
+  {"RAMP_PERIOD_DEG",  &RAMP_PERIOD_DEG,   720.0f,  90.0f,   1440.0f}, // 次の登り口までに回る角度 [deg]（このコースは 2 周に 1 回）
+  {"STUCK_S",          &STUCK_S,           1.0f,    0.8f,    3.0f},    // この時間ほとんど向きが変わらなければ止める [s]（正常な走行では最長 0.72 秒）
+  {"STUCK_DEG",        &STUCK_DEG,         15.0f,   5.0f,    45.0f},   // 「ほとんど変わらない」の範囲 [deg]
+  {"V_TARGET",         &V_TARGET,          0.0f,    0.0f,    5.0f},    // 0 = 使わない。出力の上限を V_TARGET ÷ 静止時の電池電圧 にする [V]（LiPo 用）
+  {"V_CUTOFF",         &V_CUTOFF,          0.0f,    0.0f,    5.0f},    // 0 = 使わない。走行中の電圧が 0.5 秒続けて下回ったら止める [V]（LiPo 用）
+  {"IMU_ROT_DEG",      &IMU_ROT_DEG,       180.0f,  0.0f,    270.0f},  // 基板の付け方：0 / 90 / 180 / 270（90 = センサー y が前、x が右）
+  // 速度を測りながら走る制御（シミュレーションの real_v3.py と同じ）：カーブの速度 = 曲がる速さ x RADIUS
+  {"SPEED_CTRL",       &SPEED_CTRL,        2.0f,    0.0f,    2.0f},    // 2 = 車両モデルを使う、1 = カーブで測った速度だけ（V_MAX）、0 = 使わない（LEAD_DEG と EARLY_S）
+  {"V_RAMP",           &V_RAMP,            3.2f,    0.5f,    10.0f},   // 登り口に入る速度の上限 [m/s]
+  {"V_MAX",            &V_MAX,             4.0f,    0.5f,    20.0f},   // カーブの速度の上限 [m/s]（20 = 実質なし）
+  {"CAP_DUTY",         &CAP_DUTY,          0.0f,    0.0f,    1.0f},    // V_MAX を超えている間の出力
+  {"A_BRAKE",          &A_BRAKE,           8.0f,    1.0f,    30.0f},   // 見込むブレーキの強さ [m/s^2]（小さいほど早くかけ始める）
+  {"MARGIN_DEG",       &MARGIN_DEG,        20.0f,   0.0f,    90.0f},   // 登り口の何度手前で V_RAMP まで落とし終えるか [deg]
+  {"ZONE_DEG",         &ZONE_DEG,          170.0f,  10.0f,   360.0f},  // 登り口の何度手前から速度を見るか [deg]（直前のカーブは 180°）
+  {"RADIUS",           &RADIUS,            0.45f,   0.1f,    2.0f},    // カーブの半径 [m]
+  {"TAU_S",            &TAU_S,             0.015f,  0.001f,  0.2f},    // 曲がる速さをならす時間 [s]
+  // 走行時間が終わったら、ゆっくり走ってスタートの直線に戻って止まる（SPEED_CTRL=1 のときだけ）
+  {"HOME_V",           &HOME_V,            1.6f,    0.0f,    3.5f},    // 戻るときのカーブと登り口の速度 [m/s]（0 = 戻らず、その場で止まる）
+  {"HOME_DELAY_S",     &HOME_DELAY_S,      0.0f,    0.0f,    2.0f},    // スタートの直線に入ってからブレーキまでの時間 [s]（手前で止まるなら増やす）
+  {"HOME_MAX_S",       &HOME_MAX_S,        10.0f,   1.0f,    15.0f},   // この時間で戻れなければ、その場で止まる [s]
+  // 車両モデルを使う制御（SPEED_CTRL=2、シミュレーションの real_v4.py と同じ）
+  //   dv/dt = K_MOTOR x (出力 x 静止時の電圧 - v / KAPPA) - 抵抗。抵抗は走りながら学習する
+  {"V_OUT",            &V_OUT,             4.2f,    0.5f,    10.0f},   // 外側レーンのカーブの速度の上限 [m/s]
+  {"V_X",              &V_X,               4.4f,    0.5f,    10.0f},   // 登り口の反対側のレーンの交差を通る速度の上限 [m/s]
+  {"V_IN",             &V_IN,              3.8f,    0.5f,    10.0f},   // 内側レーンのカーブの速度の上限 [m/s]
+  {"GAIN",             &GAIN,              2.5f,    0.1f,    10.0f},   // 上限とのずれ 1 m/s あたりの出力の補正
+  {"R_OUT",            &R_OUT,             0.56f,   0.1f,    2.0f},    // 外側レーンのカーブの半径 [m]
+  {"R_IN",             &R_IN,              0.44f,   0.1f,    2.0f},    // 内側レーンのカーブの半径 [m]
+  {"K_MOTOR",          &K_MOTOR,           2.9f,    0.1f,    20.0f},   // モデル：電圧 1 V あたりの加速 [m/s^2/V]
+  {"KAPPA",            &KAPPA,             2.0f,    0.3f,    10.0f},   // モデル：電圧 1 V あたりの速度 [m/s/V]
+  {"DRAG",             &DRAG,              0.3f,    -5.0f,   10.0f},   // モデル：抵抗の初期値 [m/s^2]
+  {"LEARN",            &LEARN,             1.0f,    0.0f,    3.0f},    // 抵抗の学習の速さ（0 = 学習しない）
+  // 区間ごとの出力：登り口を 0 とした向き（0〜RAMP_PERIOD_DEG）が FROM〜TO の間、RUN_DUTY の代わりに DUTY を使う
+  //   スタートは 548。FROM > TO なら 0 をまたぐ。FROM = TO なら使わない。重なったら番号の小さい方
+  SEG_ROWS(1), SEG_ROWS(2), SEG_ROWS(3), SEG_ROWS(4), SEG_ROWS(5), SEG_ROWS(6), SEG_ROWS(7), SEG_ROWS(8),
+};
+static const uint8_t PARAM_N = sizeof(PARAMS) / sizeof(PARAMS[0]);
 
 // ============================================================
 // 走行・記録の時間割
@@ -71,6 +119,9 @@ static const uint8_t  STREAM_BURST   = 4;
 static const float    INVERTED_AZ_THRESHOLD_G  = -0.55f;
 static const float    STILL_GYRO_THRESHOLD_DPS = 80.0f;
 static const uint32_t INVERTED_STABLE_MS       = 700;
+
+// 動けなくなったら止める（横倒し・引っかかり）：走行中に、STUCK_S の間ほとんど向きが変わらない
+static float stuckPsi = 0.0f, stuckT = 0.0f;
 
 // ============================================================
 // Hardware
@@ -103,6 +154,14 @@ static const uint8_t CMD_LOG_ABORT = 3;
 static const uint8_t CMD_STREAM_START = 6;   // 全サンプルを連続送信
 static const uint8_t CMD_RUN_START = 7;      // 走行開始 [7, 走行ms(u16)]
 static const uint8_t CMD_RUN_STOP = 8;       // すぐ止める
+static const uint8_t CMD_PARAM_SET = 9;      // 設定を変える [9, 番号, float32]（走行中は無視）
+static const uint8_t CMD_PARAM_RESET = 10;   // 設定をすべて既定値に戻す（走行中は無視）
+static const uint8_t CMD_PARAM_GET = 11;     // 設定を読む [11, 番号]：番号から 4 個。番号 255 は個数と名前の照合値
+
+// 止まった理由（メタデータで PC に送る）
+enum StopReason : uint8_t { STOP_NONE = 0, STOP_TIME = 1, STOP_STUCK = 2, STOP_INVERTED = 3, STOP_COMMAND = 4,
+                            STOP_LOW_VOLTAGE = 5, STOP_LOG_FULL = 6,
+                            STOP_HOME = 7, STOP_HOME_TIMEOUT = 8 };
 
 // 制御のモード（記録にも残す）
 enum Mode : uint8_t { MODE_IDLE = 0, MODE_WAIT = 1, MODE_RUN = 2, MODE_EARLY = 3, MODE_BRAKE = 4,
@@ -155,6 +214,18 @@ static float  psi = 0.0f;              // 向き [deg]（左回り +）
 static bool   rampKnown = false;
 static float  psiRamp = 0.0f;          // 登り口の向き [deg]
 static float  duty = 0.0f;
+static float  vEst = 0.0f;             // 推定した速度 [m/s]（SPEED_CTRL=2）
+static float  dragC = 0.0f, dragS[4] = {0, 0, 0, 0};   // 学習した抵抗：カーブ、4 つの直線
+static float  tStraight = 0.0f;        // 直線に入ってからの時間 [s]
+static bool   inCurve = false;
+static uint8_t straightNo = 3;         // 0 登り口、1 奥の直線（外側）、2 交差、3 スタートの直線（内側）
+static float  wFilt = 0.0f;            // ならした曲がる速さ [dps]
+static uint8_t stopReason = STOP_NONE;
+static float  homeT = -1.0f;           // 戻り始めた時刻 [s]（-1 = 戻っていない）
+static float  homeIn = -1.0f;          // スタートの直線に入った時刻 [s]
+static bool   homeArmed = false;       // 戻り始めてから、スタートの直線以外を走った
+static float  vRest = 0.0f;            // 静止中の電池電圧 [V]
+static float  vLowSince = -1.0f;       // 電圧が V_CUTOFF を下回り始めた時刻 [s]（-1 = 下回っていない）
 
 // ============================================================
 // Utilities
@@ -173,13 +244,32 @@ static int16_t floatToI16(float value, float scale) {
   if (s < -32768.0f) return -32768;
   return (int16_t)lroundf(s);
 }
+static void resetParams() { for (uint8_t i = 0; i < PARAM_N; i++) *PARAMS[i].value = PARAMS[i].def; }
+
+// 範囲外・数でない値は受け付けない（MATLAB は読み返して気づく）
+static void setParam(uint8_t id, float v) {
+  if (id < PARAM_N && isfinite(v) && v >= PARAMS[id].lo && v <= PARAMS[id].hi) *PARAMS[id].value = v;
+}
+
+// 名前の並びの照合用（runFastest.m の paramHash と同じ計算）
+static uint32_t paramHash() {
+  uint32_t h = 0;
+  for (uint8_t i = 0; i < PARAM_N; i++) {
+    for (const char *c = PARAMS[i].name; *c; c++) h = h * 31u + (uint8_t)*c;
+    h = h * 31u + (uint8_t)',';
+  }
+  return h;
+}
+
 static void ledSet(bool on) { digitalWrite(LED_BUILTIN, on ? LOW : HIGH); }
 
 // BLE の値は Characteristic を後ろで宣言しているので、前方宣言
 static void setStatus(uint8_t newStatus);
 
 static float bodyAxis(const float s[3], uint8_t i) {
-  int8_t m = BODY_FROM_SENSOR[i];
+  // センサーの軸 → 車体の軸（x 前、y 左、z 上）。1 = センサー x、2 = y、3 = z、マイナスは逆向き
+  static const int8_t MAP[4][3] = {{+1, +2, +3}, {+2, -1, +3}, {-1, -2, +3}, {-2, +1, +3}};
+  int8_t m = MAP[((int)lroundf(IMU_ROT_DEG / 90.0f)) & 3][i];
   float v = s[(m > 0 ? m : -m) - 1];
   return m > 0 ? v : -v;
 }
@@ -211,7 +301,11 @@ static void startRun(uint16_t ms) {
   for (int i = 0; i < 3; i++) { gSum[i] = aSum[i] = 0.0; gBias[i] = 0.0f; }
   biasN = 0;
   for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) Rlev[i][j] = (i == j) ? 1.0f : 0.0f;
-  psi = 0.0f; rampKnown = false;
+  psi = 0.0f; wFilt = 0.0f; rampKnown = false;
+  homeT = homeIn = -1.0f; homeArmed = false;
+  vEst = tStraight = 0.0f; inCurve = false; straightNo = 3;
+  dragC = DRAG; for (int i = 0; i < 4; i++) dragS[i] = DRAG;
+  stopReason = STOP_NONE; vRest = 0.0f; vLowSince = -1.0f;
   mode = MODE_WAIT; tMode = 0.0f;
   motorWrite(0.0f);                      // 静止中はショートブレーキ
 
@@ -235,6 +329,120 @@ static void stopRun() {
 // 制御（lc_brake.py の step() と同じ流れ）
 // ============================================================
 static void setMode(Mode m, float t) { mode = m; tMode = t; }
+static void requestStop(uint8_t why, float t) {
+  if (mode == MODE_STOP) return;
+  stopReason = why;
+  setMode(MODE_STOP, t);
+}
+
+// カーブで測った速度 [m/s]（直線ではほぼ 0 になる）
+static float curveSpeed() { return RADIUS * fabsf(wFilt) * 0.0174533f; }
+
+// 登り口を 0 とした、今のコース上の場所 [deg]（0〜RAMP_PERIOD_DEG）
+static float rampPhase() {
+  const float ramp = rampKnown ? psiRamp : FIRST_RAMP_DEG;
+  float ph = fmodf((ramp < 0.0f ? -1.0f : 1.0f) * (psi - ramp), RAMP_PERIOD_DEG);
+  return (ph < 0.0f) ? ph + RAMP_PERIOD_DEG : ph;
+}
+
+// 戻っている間は、登り口とカーブの上限を HOME_V まで下げる
+static float limitV(float v) { return (homeT >= 0.0f && v > HOME_V) ? HOME_V : v; }
+
+// スタートの直線（走り出したときと同じ向き・同じレーン）に入ったら止める
+static void homeStep(float t) {
+  float e = fmodf(rampPhase() + fabsf(FIRST_RAMP_DEG), RAMP_PERIOD_DEG);      // スタートから見た向き
+  if (e > 0.5f * RAMP_PERIOD_DEG) e -= RAMP_PERIOD_DEG;
+  if (fabsf(e) > 100.0f) homeArmed = true;
+  if (homeIn < 0.0f && homeArmed && fabsf(e) < 25.0f && fabsf(wFilt) < 150.0f) homeIn = t;
+  if (homeIn >= 0.0f && t - homeIn >= HOME_DELAY_S) requestStop(STOP_HOME, t);
+  else if (t - homeT > HOME_MAX_S) requestStop(STOP_HOME_TIMEOUT, t);
+}
+
+// ---- 車両モデルを使う制御（real_v4.py と同じ流れ）。スタート位置へ戻る間は使わない
+static bool modelOn() { return SPEED_CTRL >= 1.5f && homeT < 0.0f; }
+static float clampF(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
+static float modelVolt() { return vRest > 1.0f ? vRest : 2.7f; }
+static float modelDrag() { return inCurve ? dragC : dragS[straightNo]; }
+
+// 速度の推定：カーブでは曲がる速さ x 半径、直線ではモデル
+static void estimateSpeed(float dt) {
+  const float ph = rampPhase();
+  vEst += dt * (K_MOTOR * (duty * modelVolt() - vEst / KAPPA) - modelDrag());
+  if (vEst < 0.0f) vEst = 0.0f;
+  const float w = fabsf(wFilt) * 0.0174533f;
+  const bool curve = fabsf(fmodf(ph + 82.0f, 180.0f) - 90.0f) > 28.0f && w > 1.5f;
+  if (curve) {
+    const float e = (ph < 368.0f ? R_OUT : R_IN) * w - vEst;
+    if (!inCurve && tStraight > 0.1f)              // 直線の間にモデルがずれた分
+      dragS[straightNo] = clampF(dragS[straightNo] - LEARN * 0.6f * e / tStraight, -8.0f, 8.0f);
+    vEst += e * (dt < 0.03f ? dt / 0.03f : 1.0f);
+    dragC = clampF(dragC - LEARN * 15.0f * e * dt, -8.0f, 8.0f);
+    tStraight = 0.0f;
+  } else {
+    tStraight += dt;
+    straightNo = (uint8_t)(fmodf(ph + 82.0f, 720.0f) / 180.0f) & 3;
+  }
+  inCurve = curve;
+}
+
+// 先の上限 v に、残り degLeft [deg] で落とし切れる速度
+static float beforeLimit(float v, float degLeft, float r) {
+  float left = degLeft - MARGIN_DEG;
+  if (left < 0.0f) left = 0.0f;
+  return sqrtf(v * v + 2.0f * A_BRAKE * r * left * 0.0174533f);
+}
+
+// 今の場所の速度の上限を守る出力
+static float modelDuty() {
+  const float ph = rampPhase();
+  float lim;
+  if (ph < 190.0f)      lim = V_OUT;
+  else if (ph < 365.0f) lim = fminf(V_OUT, beforeLimit(V_X, 360.0f - ph, R_OUT));
+  else if (ph < 385.0f) lim = V_X;
+  else if (ph < 550.0f) lim = V_IN;
+  else                  lim = fminf(V_IN, beforeLimit(V_RAMP, 720.0f - ph, R_IN));
+  return clampF((lim / KAPPA + modelDrag() / K_MOTOR) / modelVolt() + GAIN * (lim - vEst), 0.0f, 1.0f);
+}
+
+// 走行中の出力：区間の指定があればそれ、なければ RUN_DUTY。V_TARGET を使うときは電池電圧で上限をかける
+static float driveDuty() {
+  float d = RUN_DUTY;
+  const float ph = rampPhase();
+  for (uint8_t i = 0; i < SEG_N; i++) {
+    const float from = SEG[i][0], to = SEG[i][1];
+    if (from == to) continue;
+    if (from < to ? (ph >= from && ph < to) : (ph >= from || ph < to)) { d = SEG[i][2]; break; }
+  }
+  if (V_TARGET > 0.0f) {
+    float lim = V_TARGET / (vRest > 1.0f ? vRest : 4.2f);       // 電圧を測れなければ LiPo の満充電とみなす
+    if (d > lim) d = lim;
+  }
+  if (modelOn()) return fminf(d, modelDuty());
+  if (SPEED_CTRL >= 0.5f && d > CAP_DUTY && curveSpeed() > limitV(V_MAX)) d = CAP_DUTY;
+  return d;
+}
+
+// 速度を測りながら走る（MODE_RUN と MODE_EARLY の両方で呼ぶ）
+//   登り口までの残りの向きから「今出してよい速度」を計算し、超えている間だけブレーキ（MODE_EARLY）
+static void speedStep(float t, float pitchRate) {
+  const float ramp = rampKnown ? psiRamp : FIRST_RAMP_DEG;
+  const float d = (ramp < 0.0f) ? -1.0f : 1.0f;                // 右回りのコースでは向きがマイナスに進む
+  const float toGo = d * (ramp - psi) + (rampKnown ? RAMP_PERIOD_DEG : 0.0f);
+  const bool launchOver = (t - START_WAIT_S) > LAUNCH_IGNORE_S;
+  if (pitchRate > CLIMB_DPS && launchOver && fabsf(toGo) < (rampKnown ? WINDOW_DEG : FIRST_WINDOW_DEG)) {
+    psiRamp = psi; rampKnown = true;
+    motorWrite(BRAKE_DUTY);
+    setMode(MODE_BRAKE, t);
+    return;
+  }
+  float left = toGo - MARGIN_DEG;
+  if (left < 0.0f) left = 0.0f;
+  const float vr = limitV(V_RAMP);
+  const float vOk = sqrtf(vr * vr + 2.0f * A_BRAKE * RADIUS * left * 0.0174533f);
+  const bool fast = !modelOn() && toGo > -90.0f && toGo < ZONE_DEG && curveSpeed() > vOk;
+  if (fast != (mode == MODE_EARLY)) setMode(fast ? MODE_EARLY : MODE_RUN, t);
+  motorWrite(fast ? BRAKE_DUTY : driveDuty());
+}
 
 // 静止中に測った重力の向き（基板の傾き）から、重力が真下（z）に来る回転 Rlev を作る
 //   実機では静止中に ax = -0.13 g、ay = +0.28 g（約 16° 横、7° 前に傾いている）。
@@ -265,9 +473,17 @@ static void controlStep(float t, float dt, const float g[3], const float a[3]) {
   for (int i = 0; i < 3; i++) gl[i] = Rlev[i][0] * gc[0] + Rlev[i][1] * gc[1] + Rlev[i][2] * gc[2];
   const float pitchRate = -gl[1];                  // 機首上げ = ジャイロ Y がマイナス
   const float yawRate = gl[2];
+  wFilt += (yawRate - wFilt) * (dt < TAU_S ? dt / TAU_S : 1.0f);
 
-  if (mode != MODE_WAIT && mode != MODE_STOP && t >= tRun) {
-    setMode(MODE_STOP, t);                         // 走行時間が来た → ショートブレーキで止める
+  if (mode != MODE_WAIT && mode != MODE_STOP && t >= tRun && homeT < 0.0f) {   // 走行時間が来た
+    if (HOME_V > 0.0f && SPEED_CTRL >= 0.5f) homeT = t;                         // → スタート位置へ戻る
+    else requestStop(STOP_TIME, t);                                             // → ショートブレーキで止める
+  }
+  if (homeT >= 0.0f && mode != MODE_STOP) homeStep(t);
+  if (mode != MODE_WAIT) estimateSpeed(dt);
+  if (mode != MODE_WAIT && mode != MODE_STOP && mode != MODE_IDLE) {
+    if (fabsf(psi - stuckPsi) > STUCK_DEG) { stuckPsi = psi; stuckT = t; }
+    else if (t - stuckT > STUCK_S) requestStop(STOP_STUCK, t);        // 動けなくなった → 止める
   }
   const float el = t - tMode;                      // 今のモードに入ってからの時間（切り替えの後で計算する）
 
@@ -282,17 +498,20 @@ static void controlStep(float t, float dt, const float g[3], const float a[3]) {
           for (int i = 0; i < 3; i++) { gBias[i] = (float)(gSum[i] / biasN); am[i] = (float)(aSum[i] / biasN); }
           computeLeveling(am);
         }
-        psi = 0.0f;
-        setMode(MODE_RUN, t);
+        psi = 0.0f; wFilt = 0.0f;
+        stuckPsi = 0.0f; stuckT = t;
+        if (V_CUTOFF > 0.0f && vRest < V_CUTOFF) requestStop(STOP_LOW_VOLTAGE, t);   // 走り出す前から電圧が低い
+        else setMode(MODE_RUN, t);
       }
       break;
     case MODE_RUN: {
-      motorWrite(RUN_DUTY);
+      if (SPEED_CTRL >= 0.5f) { speedStep(t, pitchRate); break; }
+      motorWrite(driveDuty());
       bool haveToGo = false;
       float toGo = 0.0f;
       if (rampKnown) {
         float d = (psiRamp < 0.0f) ? -1.0f : 1.0f; // 右回りのコースでは向きがマイナスに進む
-        toGo = d * (psiRamp + d * 720.0f - psi);   // 次に登り口が来るまでの残りの向き
+        toGo = d * (psiRamp + d * RAMP_PERIOD_DEG - psi);   // 次に登り口が来るまでの残りの向き
         haveToGo = true;
       }
       // 登り口とみなす条件：発進直後でない、かつ登り口があり得る向き
@@ -308,6 +527,7 @@ static void controlStep(float t, float dt, const float g[3], const float a[3]) {
       break;
     }
     case MODE_EARLY:                               // 登り口の手前でブレーキ
+      if (SPEED_CTRL >= 0.5f) { speedStep(t, pitchRate); break; }
       motorWrite(BRAKE_DUTY);
       if (pitchRate > CLIMB_DPS) {
         psiRamp = psi; rampKnown = true;
@@ -318,10 +538,10 @@ static void controlStep(float t, float dt, const float g[3], const float a[3]) {
       break;
     case MODE_BRAKE:
       motorWrite(BRAKE_DUTY);
-      if (el > BRAKE_S) setMode(MODE_AFTER, t);
+      if (el > (homeT >= 0.0f ? 0.0f : BRAKE_S)) setMode(MODE_AFTER, t);
       break;
     case MODE_AFTER:                               // 全力、同じ坂ではもうブレーキしない
-      motorWrite(RUN_DUTY);
+      motorWrite(driveDuty());
       if (el > REARM_S) setMode(MODE_RUN, t);
       break;
     case MODE_STOP:                                // ショートブレーキで停止し、余韻を記録してから終了
@@ -350,17 +570,25 @@ static uint8_t readVbat() {
 static void appendLog(uint32_t nowUs, const float g[3], const float a[3]) {
   if (imuCount >= IMU_LOG_CAP) {                   // いっぱい：上書きせずに止める
     if (imuOverflowCount < 0xFFFF) imuOverflowCount++;
-    setMode(MODE_STOP, (nowUs - runStartUs) / 1e6f);
+    requestStop(STOP_LOG_FULL, (nowUs - runStartUs) / 1e6f);
     return;
   }
-  if (imuCount % VBAT_DECIMATION == 0) vbatLast = readVbat();
+  if (imuCount % VBAT_DECIMATION == 0) {
+    vbatLast = readVbat();
+    const float v = vbatLast * 0.02f, t = (nowUs - runStartUs) / 1e6f;
+    if (mode == MODE_WAIT) vRest = (vRest > 0.0f) ? vRest + 0.1f * (v - vRest) : v;
+    else if (V_CUTOFF > 0.0f && v < V_CUTOFF) {
+      if (vLowSince < 0.0f) vLowSince = t;
+      else if (t - vLowSince > 0.5f) requestStop(STOP_LOW_VOLTAGE, t);
+    } else vLowSince = -1.0f;
+  }
   ImuLog &r = imuBuf[imuCount++];
   uint32_t ms = (nowUs - runStartUs) / 1000UL;
   r.tMs = (uint16_t)(ms > 0xFFFF ? 0xFFFF : ms);
   r.gx = floatToI16(g[0], 10.0f); r.gy = floatToI16(g[1], 10.0f); r.gz = floatToI16(g[2], 10.0f);
   r.ax = floatToI16(a[0], 1000.0f); r.ay = floatToI16(a[1], 1000.0f); r.az = floatToI16(a[2], 1000.0f);
   r.duty = (uint8_t)lroundf(duty * 255.0f);
-  r.mode = (uint8_t)mode;
+  r.mode = (uint8_t)mode | ((homeT >= 0.0f && mode != MODE_STOP) ? 8 : 0);      // 戻っている間は +8
   r.vbat = vbatLast;
 }
 
@@ -382,7 +610,7 @@ static void serviceControl() {
   controlStep(t, dt, g, a);
   if (!isLogging) return;                          // controlStep の中で終了した
 
-  if (++logPhase >= LOG_DECIMATION) { logPhase = 0; appendLog(nowUs, g, a); }
+  if (++logPhase >= (homeT >= 0.0f ? 4 * LOG_DECIMATION : LOG_DECIMATION)) { logPhase = 0; appendLog(nowUs, g, a); }
 
   // 転覆して止まっている → 止める（走行中のみ）
   if (mode != MODE_WAIT) {
@@ -390,7 +618,7 @@ static void serviceControl() {
     uint32_t nowMs = millis();
     if (a[2] <= INVERTED_AZ_THRESHOLD_G && gm <= STILL_GYRO_THRESHOLD_DPS) {
       if (invertedSinceMs == 0) invertedSinceMs = nowMs;
-      if ((uint32_t)(nowMs - invertedSinceMs) >= INVERTED_STABLE_MS) stopRun();
+      if ((uint32_t)(nowMs - invertedSinceMs) >= INVERTED_STABLE_MS) { if (mode != MODE_STOP) stopReason = STOP_INVERTED; stopRun(); }
     } else {
       invertedSinceMs = 0;
     }
@@ -414,11 +642,12 @@ static void sendDumpMeta() {
   if (!bleReady || isLogging) return;
   uint8_t p[16] = {0};
   writeU16LE(&p[0], 0xFFFE);
+  p[2] = stopReason;
   writeU16LE(&p[3], imuCount);
   writeU16LE(&p[5], imuOverflowCount);
   p[7] = 1;
   p[8] = 16;
-  p[9] = 4;                                        // プロトコル 4：サンプルにデューティ・モード・電池電圧を含む（type 3）
+  p[9] = 5;                                        // プロトコル 5：設定の送受信、止まった理由（サンプルは 4 と同じ type 3）
   writeU16LE(&p[10], IMU_LOG_CAP);
   writeU32LE(&p[12], SAMPLE_HZ);
   bulkChar.writeValue(p, sizeof(p));
@@ -465,6 +694,22 @@ static void serviceStream() {
   }
 }
 
+// 設定の読み返し：[0xFFFD][番号 u8][float32 x 最大 4]、番号 255 は [0xFFFD][255][個数 u8][照合値 u32]
+static void sendParams(uint8_t start) {
+  uint8_t p[19] = {0};
+  writeU16LE(&p[0], 0xFFFD);
+  p[2] = start;
+  if (start == 255) {
+    p[3] = PARAM_N;
+    writeU32LE(&p[4], paramHash());
+    bulkChar.writeValue(p, 8);
+    return;
+  }
+  uint8_t n = 0;
+  for (; n < 4 && start + n < PARAM_N; n++) memcpy(&p[3 + 4 * n], PARAMS[start + n].value, 4);
+  if (n > 0) bulkChar.writeValue(p, 3 + 4 * n);
+}
+
 static void onConnected(BLEDevice central) {
   (void)central;
   bleConnected = true;
@@ -491,7 +736,16 @@ static void onCommandWritten(BLEDevice central, BLECharacteristic characteristic
       if (!isLogging) startRun((len >= 3) ? readU16LE(&b[1]) : RUN_DEFAULT_MS);
       break;
     case CMD_RUN_STOP:
-      if (isLogging) stopRun();
+      if (isLogging) { stopReason = STOP_COMMAND; stopRun(); }
+      break;
+    case CMD_PARAM_SET:
+      if (!isLogging && len >= 6) { float v; memcpy(&v, &b[2], 4); setParam(b[1], v); }
+      break;
+    case CMD_PARAM_RESET:
+      if (!isLogging) resetParams();
+      break;
+    case CMD_PARAM_GET:
+      if (!isLogging && len >= 2) sendParams(b[1]);
       break;
     case CMD_LOG_REQUEST:
       if (!isLogging && imuCount > 0) { dumpActive = true; sendDumpMeta(); }
@@ -589,6 +843,7 @@ static void updateStatusLed() {
 }
 
 void setup() {
+  resetParams();
   pinMode(LED_BUILTIN, OUTPUT);
   ledSet(false);
   analogReadResolution(12);

@@ -75,6 +75,8 @@ def main(argv=None):
     ap.add_argument("--battery", default="nimh2", choices=sorted(sil_core.BATTERIES))
     ap.add_argument("--motor", default="standard", choices=sorted(sil_core.MOTORS))
     ap.add_argument("--mass", type=float, default=0.135, help="car mass incl. XIAO + driver board [kg]")
+    ap.add_argument("--design", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a car design value of m4wd_mj.DEFAULT_DESIGN, e.g. com_dz=-0.010 (repeatable)")
     ap.add_argument("--imu-axes", default="x,y,z", help="sensor x,y,z = body axis (x fwd, y left, z up), e.g. -y,x,z")
     ap.add_argument("--no-noise", action="store_true", help="ideal IMU (no noise / offsets)")
     ap.add_argument("--seed", type=int, default=0)
@@ -110,7 +112,11 @@ def main(argv=None):
         car.boot(seq)
     t_boot = car.t
 
-    m, ds = MJ.build_model(dict(mass=a.mass))
+    design = parse_params(a.design)
+    unknown = sorted(set(design) - set(MJ.DEFAULT_DESIGN))
+    if unknown:
+        raise SetupError("--design にない変数です: %s" % ", ".join(unknown))
+    m, ds = MJ.build_model(dict(design, mass=a.mass))
     d = mujoco.MjData(m)
     bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "car")
     mujoco.mj_forward(m, d)
