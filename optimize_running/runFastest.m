@@ -89,9 +89,6 @@ fprintf("停止しました。サンプル %d 個（%d Hz）\n", meta.imuCount, 
 if meta.protocolVersion < 3
     error("車のファームウェアが optimize_running.ino ではありません（プロトコル %d）。", meta.protocolVersion);
 end
-if meta.imuCount < round((WAIT_S + runS) * meta.sampleHz) - 50
-    fprintf("  予定より早く止まりました（転覆して止まった、または停止コマンド）。\n");
-end
 if meta.imuCount == 0
     error("データがありません。");
 end
@@ -138,6 +135,10 @@ T.Properties.UserData = struct('run_s', runS);
 filename = "Mini4AI_fastest_" + string(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) + sprintf("_run%.0fs.csv", runS);
 writetable(T, filename);
 fprintf("保存しました: %s\n", filename);
+if max(T.time_s) < WAIT_S + runS - 0.2
+    fprintf("予定より早く止まりました（%.1f 秒。転覆して止まった、または停止コマンド）。\n", max(T.time_s));
+end
+fprintf("実際の記録間隔 %.1f ms（%.0f Hz）\n", 1000 * median(diff(T.time_s), 'omitnan'), 1 / median(diff(T.time_s), 'omitnan'));
 nBrake = sum(diff([0; T.mode == 4]) == 1);
 nEarly = sum(diff([0; T.mode == 3]) == 1);
 fprintf("登り口ブレーキ %d 回、手前ブレーキ %d 回\n", nBrake, nEarly);

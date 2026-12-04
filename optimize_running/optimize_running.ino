@@ -7,6 +7,12 @@
 //   2) 2 秒間ショートブレーキで静止しながらジャイロのゼロ点を測る
 //   3) 全力で走り、レーンチェンジの登り口（機首上げ）を検出したらショートブレーキ 0.12 秒
 //   4) 登り口の向き（ジャイロ Z の積分）を覚え、2 回目からは 30° 手前で先にブレーキ 0.12 秒
+//
+//   v2（2026-12-04）：実機の 1 回目の走行で、発進時の機首上げを登り口と誤検出し、その後一度もブレーキが
+//   かからず 2 回目の登り坂でコースアウトしたため、次を追加
+//     ・走り出してから 0.4 秒は登り口を探さない ・最初の登り口はスタートから -172° ±90° でだけ探す
+//     ・判定のしきい値 120 → 200 dps、2 回目以降の探す範囲 ±120° → ±45°
+//     ・静止中の重力の向きから基板の傾き（約 16°）を打ち消す
 //   5) 走行時間が来たらショートブレーキで停止 → 0.5 秒後に記録を終え、IMU データを BLE で PC に転送
 //
 //   シミュレーションでの結果（ニッケル水素、135 g、3 周）
@@ -28,11 +34,21 @@ static const float START_WAIT_S = 2.0f;    // 走り出す前のブレーキ静�
 static const float RUN_DUTY     = 1.0f;    // 巡航デューティ 0..1（1 = 全力）
 static const float BRAKE_DUTY   = 0.0f;    // ブレーキ中のデューティ（0 = 全力ショートブレーキ）
 static const float BRAKE_S      = 0.12f;   // 登り口を検出してからのブレーキ時間 [s]
-static const float CLIMB_DPS    = 120.0f;  // 登り口と判定する機首上げの角速度 [dps]
+static const float CLIMB_DPS    = 200.0f;  // 登り口と判定する機首上げの角速度 [dps]
+                                           //   v1 は 120。実機では発進時 150、カーブ 160 dps 前後の機首上げが出るため 200 に
+                                           //   （実機の登り口は 480〜750 dps、シミュレーションは 290〜370 dps）
 static const float REARM_S      = 0.7f;    // 同じ坂の別の段差を無視する時間 [s]
 static const float LEAD_DEG     = 30.0f;   // 2 回目以降、登り口の何度手前でブレーキするか [deg]
 static const float EARLY_S      = 0.12f;   // 手前ブレーキの長さ [s]
-static const float WINDOW_DEG   = 120.0f;  // 登り口の向きから ±この範囲の機首上げだけを登り口とみなす [deg]
+static const float WINDOW_DEG   = 45.0f;   // 登り口の向きから ±この範囲の機首上げだけを登り口とみなす [deg]
+                                           //   v1 は 120。実機では 2 周後の向きのずれが約 30°、登り口の 60° 手前のカーブにも
+                                           //   段差の揺れがあるため 45 に
+
+// v2 で追加：発進時・カーブの段差での誤検出対策
+static const float LAUNCH_IGNORE_S  = 0.4f;    // 走り出してからこの時間は登り口を探さない（発進の機首上げを無視）[s]
+static const float FIRST_RAMP_DEG   = -172.0f; // スタート位置から見た最初の登り口の向き [deg]
+                                               //   （実機 -171°、シミュレーション -173°。スタート位置を変えたら直す）
+static const float FIRST_WINDOW_DEG = 90.0f;   // 最初の登り口は FIRST_RAMP_DEG ±この範囲でだけ探す [deg]
 
 // IMU（センサーの軸）→ 車体の軸（x 前、y 左、z 上）。1 = センサー x、2 = y、3 = z、マイナスは逆向き
 //   例：基板を 90° 回して付けた（センサー y が前、センサー x が右）なら {+2, -1, +3}
@@ -128,9 +144,10 @@ static uint32_t invertedSinceMs = 0;
 // 制御（lc_brake）
 static Mode   mode = MODE_IDLE;
 static float  tMode = 0.0f;            // モードに入った時刻 [s]
-static double gySum = 0.0, gzSum = 0.0;
+static double gSum[3] = {0, 0, 0}, aSum[3] = {0, 0, 0};
 static uint32_t biasN = 0;
-static float  gyBias = 0.0f, gzBias = 0.0f;
+static float  gBias[3] = {0, 0, 0};       // ジャイロのゼロ点（静止中の平均）
+static float  Rlev[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};  // 基板の傾きを打ち消す回転（静止中の重力の向きから）
 static float  psi = 0.0f;              // 向き [deg]（左回り +）
 static bool   rampKnown = false;
 static float  psiRamp = 0.0f;          // 登り口の向き [deg]
@@ -188,8 +205,9 @@ static void startRun(uint16_t ms) {
   invertedSinceMs = 0;
   logPhase = 0;
 
-  gySum = gzSum = 0.0; biasN = 0;
-  gyBias = gzBias = 0.0f;
+  for (int i = 0; i < 3; i++) { gSum[i] = aSum[i] = 0.0; gBias[i] = 0.0f; }
+  biasN = 0;
+  for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) Rlev[i][j] = (i == j) ? 1.0f : 0.0f;
   psi = 0.0f; rampKnown = false;
   mode = MODE_WAIT; tMode = 0.0f;
   motorWrite(0.0f);                      // 静止中はショートブレーキ
@@ -215,9 +233,35 @@ static void stopRun() {
 // ============================================================
 static void setMode(Mode m, float t) { mode = m; tMode = t; }
 
-static void controlStep(float t, float dt, float gy, float gz) {
+// 静止中に測った重力の向き（基板の傾き）から、重力が真下（z）に来る回転 Rlev を作る
+//   実機では静止中に ax = -0.13 g、ay = +0.28 g（約 16° 横、7° 前に傾いている）。
+//   傾いたままだと、カーブの旋回（ジャイロ Z）が機首上げ（ジャイロ Y）に混ざる。
+static void computeLeveling(const float a[3]) {
+  float n = sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+  if (n < 0.5f) return;                            // 重力が測れていない → 回転しない
+  float u[3] = {a[0] / n, a[1] / n, a[2] / n};
+  float v[3] = {u[1], -u[0], 0.0f};                // u × z
+  float s2 = v[0] * v[0] + v[1] * v[1];
+  float c = u[2];
+  if (s2 < 1e-8f || c < 0.5f) return;              // ほぼ水平、または 60° 以上の傾き（付け方の設定違い）→ 回転しない
+  float k = (1.0f - c) / s2;
+  float V[3][3] = {{0, -v[2], v[1]}, {v[2], 0, -v[0]}, {-v[1], v[0], 0}};
+  for (int i = 0; i < 3; i++)
+    for (int j = 0; j < 3; j++) {
+      float vv = 0;
+      for (int m = 0; m < 3; m++) vv += V[i][m] * V[m][j];
+      Rlev[i][j] = (i == j ? 1.0f : 0.0f) + V[i][j] + vv * k;
+    }
+}
+
+static void controlStep(float t, float dt, const float g[3], const float a[3]) {
   const float tRun = START_WAIT_S + runMs / 1000.0f;
-  const float pitchRate = -(gy - gyBias);          // 機首上げ = ジャイロ Y がマイナス（x 前、y 左、z 上）
+  // ゼロ点を引き、傾きを打ち消した角速度（車体の水平基準：x 前、y 左、z 上）
+  float gc[3] = {g[0] - gBias[0], g[1] - gBias[1], g[2] - gBias[2]};
+  float gl[3];
+  for (int i = 0; i < 3; i++) gl[i] = Rlev[i][0] * gc[0] + Rlev[i][1] * gc[1] + Rlev[i][2] * gc[2];
+  const float pitchRate = -gl[1];                  // 機首上げ = ジャイロ Y がマイナス
+  const float yawRate = gl[2];
 
   if (mode != MODE_WAIT && mode != MODE_STOP && t >= tRun) {
     setMode(MODE_STOP, t);                         // 走行時間が来た → ショートブレーキで止める
@@ -225,11 +269,16 @@ static void controlStep(float t, float dt, float gy, float gz) {
   const float el = t - tMode;                      // 今のモードに入ってからの時間（切り替えの後で計算する）
 
   switch (mode) {
-    case MODE_WAIT:                                // 静止：ジャイロのゼロ点を平均
-      gySum += gy; gzSum += gz; biasN++;
+    case MODE_WAIT:                                // 静止：ジャイロのゼロ点と重力の向きを平均
+      for (int i = 0; i < 3; i++) { gSum[i] += g[i]; aSum[i] += a[i]; }
+      biasN++;
       motorWrite(0.0f);
       if (el > START_WAIT_S) {
-        if (biasN > 0) { gyBias = (float)(gySum / biasN); gzBias = (float)(gzSum / biasN); }
+        if (biasN > 0) {
+          float am[3];
+          for (int i = 0; i < 3; i++) { gBias[i] = (float)(gSum[i] / biasN); am[i] = (float)(aSum[i] / biasN); }
+          computeLeveling(am);
+        }
         psi = 0.0f;
         setMode(MODE_RUN, t);
       }
@@ -243,7 +292,11 @@ static void controlStep(float t, float dt, float gy, float gz) {
         toGo = d * (psiRamp + d * 720.0f - psi);   // 次に登り口が来るまでの残りの向き
         haveToGo = true;
       }
-      if (pitchRate > CLIMB_DPS && (!haveToGo || fabsf(toGo) < WINDOW_DEG)) {
+      // 登り口とみなす条件：発進直後でない、かつ登り口があり得る向き
+      //   まだ一度も見つけていない → FIRST_RAMP_DEG ±FIRST_WINDOW_DEG、見つけた後 → 次の登り口 ±WINDOW_DEG
+      bool launchOver = (t - START_WAIT_S) > LAUNCH_IGNORE_S;
+      bool where = haveToGo ? (fabsf(toGo) < WINDOW_DEG) : (fabsf(psi - FIRST_RAMP_DEG) < FIRST_WINDOW_DEG);
+      if (pitchRate > CLIMB_DPS && launchOver && where) {
         psiRamp = psi; rampKnown = true;
         setMode(MODE_BRAKE, t);
       } else if (haveToGo && toGo > -90.0f && toGo < LEAD_DEG) {
@@ -277,7 +330,7 @@ static void controlStep(float t, float dt, float gy, float gz) {
       break;
   }
 
-  if (mode != MODE_WAIT && mode != MODE_IDLE) psi += (gz - gzBias) * dt;
+  if (mode != MODE_WAIT && mode != MODE_IDLE) psi += yawRate * dt;
 }
 
 // ============================================================
@@ -313,7 +366,7 @@ static void serviceControl() {
   float a[3] = {bodyAxis(as, 0), bodyAxis(as, 1), bodyAxis(as, 2)};
 
   float t = (nowUs - runStartUs) / 1e6f;
-  controlStep(t, dt, g[1], g[2]);
+  controlStep(t, dt, g, a);
   if (!isLogging) return;                          // controlStep の中で終了した
 
   if (++logPhase >= LOG_DECIMATION) { logPhase = 0; appendLog(nowUs, g, a); }
