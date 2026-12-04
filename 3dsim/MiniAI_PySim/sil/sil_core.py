@@ -40,13 +40,18 @@ BATTERIES = {
     "nimh2": ("ニッケル水素 2本（満充電・負荷なし約2.75 V）", 2.75, 0.06),
     "nimh2_low": ("ニッケル水素 2本（使い込み・約2.45 V）", 2.45, 0.08),
     "liion1": ("リチウムイオン 1セル（約4.0 V）", 4.00, 0.04),
+    # measured on the real car (2026-12-04 16:47, new uncharged cells): 2.49 V at rest, 1.9 V while driving
+    "nimh2_measured": ("ニッケル水素 2本（実測・新品未充電）", 2.35, 0.25),
 }
 MOTORS = {
     # key: (label, VMAX [m/s] at Ni-MH duty 1, F0 [N] stall force at the tyres with Ni-MH, R_m [ohm])
     # VMAX / F0 = the UE calibration against the real videos (A0 x 0.1259 kg); R_m is an estimate.
     "standard": ("標準モーター（キット付属）", 4.0, 8.0 * 0.1259, 1.30),
     "machdash_pro": ("マッハダッシュモーターPRO", 7.0, 13.0 * 0.1259, 0.50),
+    # same motor, plus the drive-train friction found in the real car's log (2026-12-04 16:47 run)
+    "machdash_pro_real": ("マッハダッシュモーターPRO（実機の摩擦込み）", 7.0, 13.0 * 0.1259, 0.50),
 }
+DRIVE_FRICTION = {"machdash_pro_real": 0.18}      # constant drive-train friction at the tyres [N] (others: 0)
 VBAT_DIV = 3.2          # 22k : 10k
 MID_DIV = 3.2
 ADC_REF = 3.3
@@ -60,6 +65,7 @@ class Keimyo001:
         self.bat_label, self.voc, self.r_int = BATTERIES[battery]
         self.mot_label, vmax, f0, r_m = MOTORS[motor]
         voc_ref, rint_ref = BATTERIES["nimh2"][1:]
+        self.friction = DRIVE_FRICTION.get(motor, 0.0)
         self.r_m = r_m + r_drv                       # motor + MOSFET + wiring
         self.ke = voc_ref / vmax                     # back-EMF per ground speed [V/(m/s)]
         self.kf = f0 * (self.r_m + rint_ref) / voc_ref   # wheel force per motor current [N/A]
@@ -78,7 +84,10 @@ class Keimyo001:
         self.vb = self.voc - self.r_int * d * i     # mean battery terminal voltage
         p = i * i * 0.006                           # MOSFET + copper loss near the NTC [W] (tiny)
         self.temp += ((self.t_amb + self.rth * p) - self.temp) * min(1.0, dt / self.tau)
-        return self.kf * i
+        F = self.kf * i
+        if self.friction:                           # opposes the motion; at rest it only holds back the drive force
+            F = max(F - self.friction, 0.0) if (v < 0.02 and F >= 0.0) else F - self.friction * min(1.0, v / 0.05)
+        return F
 
     # ---- what the XIAO sees on its pins [V]
     def v_pc0(self):

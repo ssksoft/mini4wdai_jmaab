@@ -52,7 +52,7 @@ static const float FIRST_WINDOW_DEG = 90.0f;   // 最初の登り口は FIRST_RA
 
 // IMU（センサーの軸）→ 車体の軸（x 前、y 左、z 上）。1 = センサー x、2 = y、3 = z、マイナスは逆向き
 //   例：基板を 90° 回して付けた（センサー y が前、センサー x が右）なら {+2, -1, +3}
-static const int8_t BODY_FROM_SENSOR[3] = {+1, +2, +3};
+static const int8_t BODY_FROM_SENSOR[3] = {-1, -2, +3};   // 実機は基板が 180° 回った向き（2026-12-04 の全走行で確認）
 
 // ============================================================
 // 走行・記録の時間割
@@ -77,6 +77,8 @@ static const uint32_t INVERTED_STABLE_MS       = 700;
 // ============================================================
 static const uint8_t PWM_PIN      = PC2;   // KEIMYO-001：1 本の PWM で駆動／ショートブレーキ（0 = ブレーキ）
 static const uint8_t IMU_EN_PIN   = PD5;
+static const uint8_t VBAT_PIN     = PC0;   // KEIMYO-001 の VBAT_SENSE（電池電圧 ÷ 3.2、22k:10k 分圧）
+static const uint8_t VBAT_DECIMATION = 4;  // 電池電圧は記録 4 回に 1 回読む（制御の周期を遅らせないため）
 static const uint8_t RF_SW_PW_PIN = PB5;   // アンテナ切替器の電源
 static const uint8_t RF_SW_PIN    = PB4;   // LOW = 内蔵アンテナ
 #ifndef LED_BUILTIN
@@ -107,7 +109,7 @@ enum Mode : uint8_t { MODE_IDLE = 0, MODE_WAIT = 1, MODE_RUN = 2, MODE_EARLY = 3
                       MODE_AFTER = 5, MODE_STOP = 6 };
 
 // ============================================================
-// 記録（1 サンプル 16 byte）
+// 記録（1 サンプル 18 byte）
 //   時刻 ms、ジャイロ dps x 10、加速度 g x 1000（車体の軸）、デューティ 0..255、モード
 // ============================================================
 struct ImuLog {
@@ -116,6 +118,7 @@ struct ImuLog {
   int16_t ax, ay, az;
   uint8_t duty;
   uint8_t mode;
+  uint8_t vbat;                                    // 電池電圧 [20 mV]
 };
 static ImuLog imuBuf[IMU_LOG_CAP];
 static uint16_t imuCount = 0;
@@ -336,12 +339,21 @@ static void controlStep(float t, float dt, const float g[3], const float a[3]) {
 // ============================================================
 // IMU 読み取り → 制御 → 記録（CONTROL_HZ）
 // ============================================================
+static uint8_t vbatLast = 0;                       // 最後に読んだ電池電圧 [20 mV]
+
+static uint8_t readVbat() {
+  float v = analogRead(VBAT_PIN) * 3.3f / 4095.0f * 3.2f;
+  long n = lroundf(v / 0.02f);
+  return (uint8_t)(n < 0 ? 0 : (n > 255 ? 255 : n));
+}
+
 static void appendLog(uint32_t nowUs, const float g[3], const float a[3]) {
   if (imuCount >= IMU_LOG_CAP) {                   // いっぱい：上書きせずに止める
     if (imuOverflowCount < 0xFFFF) imuOverflowCount++;
     setMode(MODE_STOP, (nowUs - runStartUs) / 1e6f);
     return;
   }
+  if (imuCount % VBAT_DECIMATION == 0) vbatLast = readVbat();
   ImuLog &r = imuBuf[imuCount++];
   uint32_t ms = (nowUs - runStartUs) / 1000UL;
   r.tMs = (uint16_t)(ms > 0xFFFF ? 0xFFFF : ms);
@@ -349,6 +361,7 @@ static void appendLog(uint32_t nowUs, const float g[3], const float a[3]) {
   r.ax = floatToI16(a[0], 1000.0f); r.ay = floatToI16(a[1], 1000.0f); r.az = floatToI16(a[2], 1000.0f);
   r.duty = (uint8_t)lroundf(duty * 255.0f);
   r.mode = (uint8_t)mode;
+  r.vbat = vbatLast;
 }
 
 static void serviceControl() {
@@ -405,7 +418,7 @@ static void sendDumpMeta() {
   writeU16LE(&p[5], imuOverflowCount);
   p[7] = 1;
   p[8] = 16;
-  p[9] = 3;                                        // プロトコル 3：サンプルにデューティとモードを含む（type 2）
+  p[9] = 4;                                        // プロトコル 4：サンプルにデューティ・モード・電池電圧を含む（type 3）
   writeU16LE(&p[10], IMU_LOG_CAP);
   writeU32LE(&p[12], SAMPLE_HZ);
   bulkChar.writeValue(p, sizeof(p));
@@ -424,18 +437,19 @@ static void sendDumpTerminator() {
   setStatus(STATUS_DUMP_READY);
 }
 
-// サンプル（19 byte）：[seq u16][type=2][tMs u16][gx gy gz ax ay az : i16 x6][duty u8][mode u8]
+// サンプル（20 byte）：[seq u16][type=3][tMs u16][gx gy gz ax ay az : i16 x6][duty u8][mode u8][vbat u8, 20 mV]
 static bool sendDumpSequence(uint16_t seq) {
   if (!dumpActive || !bleReady || isLogging || seq >= imuCount) return false;
   const ImuLog &r = imuBuf[seq];
-  uint8_t p[19];
+  uint8_t p[20];
   writeU16LE(&p[0], seq);
-  p[2] = 2;
+  p[2] = 3;
   writeU16LE(&p[3], r.tMs);
   writeI16LE(&p[5], r.gx);  writeI16LE(&p[7], r.gy);  writeI16LE(&p[9], r.gz);
   writeI16LE(&p[11], r.ax); writeI16LE(&p[13], r.ay); writeI16LE(&p[15], r.az);
   p[17] = r.duty;
   p[18] = r.mode;
+  p[19] = r.vbat;
   bulkChar.writeValue(p, sizeof(p));               // 取りこぼしは MATLAB が CMD_LOG_GET で再要求する
   setStatus(STATUS_DUMPING);
   return true;
@@ -577,6 +591,7 @@ static void updateStatusLed() {
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   ledSet(false);
+  analogReadResolution(12);
   pinMode(PWM_PIN, OUTPUT);
   digitalWrite(PWM_PIN, LOW);
   motorWrite(0.0f);                                // 起動中はショートブレーキ（走り出さない）

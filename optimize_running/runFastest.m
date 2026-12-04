@@ -9,7 +9,7 @@ function T = runFastest(runS)
 %         → ショートブレーキで停止 → 0.5 秒後に記録終了 → 一気に転送 → CSV 保存とグラフ
 %   車はスタート位置に置き、2 秒の静止中は触らないでください。Ctrl+C で止めると、車にも停止を送ります。
 %
-%   記録の中身（200 Hz）：時刻、ジャイロ・加速度（車体の軸：x 前、y 左、z 上）、デューティ、制御のモード
+%   記録の中身（200 Hz）：時刻、ジャイロ・加速度（車体の軸：x 前、y 左、z 上）、デューティ、制御のモード、電池電圧
 %     モード 1 静止(WAIT) 2 走行(RUN) 3 手前ブレーキ(EARLY) 4 登り口ブレーキ(BRAKE) 5 ブレーキ後(AFTER) 6 停止(STOP)
 %
 %   IMU の向きの確かめ方（最初の 1 回は必ず見てください。違えば .ino の BODY_FROM_SENSOR を直す）
@@ -124,13 +124,13 @@ if ~isempty(missing)
 end
 
 % ---- 保存とグラフ
-data = nan(meta.imuCount, 9);
+data = nan(meta.imuCount, 10);
 for k = 1:meta.imuCount
     p = MINI4AI_RX.packets{k};
     if ~isempty(p), data(k, :) = parseSamplePacket(p); end
 end
-T = table(data(:,1), data(:,2), data(:,3), data(:,4), data(:,5), data(:,6), data(:,7), data(:,8), data(:,9), ...
-    'VariableNames', {'time_s','gx_dps','gy_dps','gz_dps','ax_g','ay_g','az_g','duty','mode'});
+T = table(data(:,1), data(:,2), data(:,3), data(:,4), data(:,5), data(:,6), data(:,7), data(:,8), data(:,9), data(:,10), ...
+    'VariableNames', {'time_s','gx_dps','gy_dps','gz_dps','ax_g','ay_g','az_g','duty','mode','vbat_V'});
 T.Properties.UserData = struct('run_s', runS);
 filename = "Mini4AI_fastest_" + string(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) + sprintf("_run%.0fs.csv", runS);
 writetable(T, filename);
@@ -198,7 +198,7 @@ function mini4aiOnData(src, ~)
                                  'protocolVersion', double(p(10)), 'sampleHz', double(leU32(p, 13)));
     elseif marker == hex2dec('FFFF')                        % 転送の終わり
         MINI4AI_RX.done = true;
-    elseif numel(p) == 19 && p(3) == 2                      % サンプル
+    elseif (numel(p) == 19 && p(3) == 2) || (numel(p) == 20 && p(3) == 3)                      % サンプル
         idx = double(marker) + 1;
         if idx <= numel(MINI4AI_RX.packets)
             if isempty(MINI4AI_RX.packets{idx}), MINI4AI_RX.received = MINI4AI_RX.received + 1; end
@@ -217,13 +217,16 @@ end
 %% ============================================================
 %  Packet / output
 %  ============================================================
-% サンプル（19 byte, type 2）：[seq u16][type][tMs u16][gx gy gz ax ay az : i16][duty u8][mode u8]
+% サンプル（type 2 は 19 byte、type 3 は 20 byte）：[seq u16][type][tMs u16][gx gy gz ax ay az : i16][duty u8][mode u8][vbat u8]
+%   vbat（電池電圧、20 mV 単位）は type 3 だけ。type 2 では NaN
 %   ジャイロ dps x 10、加速度 g x 1000、デューティ 0..255
 function row = parseSamplePacket(p)
     timeS = double(leU16(p, 4)) / 1000;
     gyro  = double([leI16(p, 6),  leI16(p, 8),  leI16(p, 10)]) / 10;
     accel = double([leI16(p, 12), leI16(p, 14), leI16(p, 16)]) / 1000;
-    row = [timeS, gyro, accel, double(p(18)) / 255, double(p(19))];
+    vbat = NaN;
+    if numel(p) >= 20, vbat = double(p(20)) * 0.02; end
+    row = [timeS, gyro, accel, double(p(18)) / 255, double(p(19)), vbat];
 end
 
 function plotImuTable(T, waitS, runS)
