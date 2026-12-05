@@ -163,9 +163,10 @@ headless lc_brake
 
 | オプション | 既定値 | 内容 |
 |---|---|---|
-| `--motor` | `standard` | `standard`（キット付属）／`machdash_pro`（`sil_core.py` の `MOTORS` に足したものも使える） |
-| `--battery` | `nimh2` | `nimh2`（ニッケル水素2本）／`nimh2_low`（使い込み）／`liion1`（リチウムイオン1セル） |
+| `--motor` | `standard` | `standard`（キット付属）／`machdash_pro`／`machdash_pro_real`（実機の記録から求めた駆動系の摩擦込み）（`sil_core.py` の `MOTORS` に足したものも使える） |
+| `--battery` | `nimh2` | `nimh2`（ニッケル水素2本）／`nimh2_low`（使い込み）／`nimh2_measured`（実測・新品未充電）／`liion1`（リチウムイオン1セル） |
 | `--param KEY=VALUE` | — | `Controller(**params)` の値を上書きする（何個でも）。値は JSON として読む（`0.15` `true` `"abc"`） |
+| `--design KEY=VALUE` | — | 車体の設計値（`m4wd_mj.py` の `DEFAULT_DESIGN`）を上書きする（何個でも）。例：`com_dz=-0.010`（重心）、`mu_wall=0.03`（ローラーと壁の抵抗）、`downforce=1.0`（車重の 1 倍の吸引力。平らな区間だけで働き、床から 3 mm 浮くと 0。押し付ける力の 3% を転がり抵抗として足す） |
 | `--laps` | `3` | 完走と判定する周回数 |
 | `--mass` | `0.135` | 車重 [kg]（キット 125.9 g ＋ XIAO・基板・配線 約 9 g） |
 | `--imu-axes` | `x,y,z` | IMU の取り付け向き（UE 版マニュアル 5.2 と同じ書き方） |
@@ -349,6 +350,7 @@ headless sweep lc_brake --param BRAKE_S=0.08,0.12,0.16 --param LEAD_DEG=20,30,40
 | タイヤの摩擦の上限 | `mini4wd_course/mjsim/m4wd_mj.py` | `DEFAULT_DESIGN` の `mu_tire`（横グリップ）。駆動の上限は `sil_core.PyCar` の `mu` |
 | 物理の時間刻み | `mini4wd_course/mjsim/m4wd_mj.py` | `DT`（既定 1/960 s）。横グリップの式は UE の刻み `DT_UE` を使っている |
 | タイヤの横グリップの式 | `MiniAI_PySim/sil/run_headless.py` | `main()` の `for ax in (0.04, -0.04):`。**UE（`ue/m4wd_drive.py` の `_step`）にも同じ式がある**ので、片方だけ変えないこと |
+| 吸引力の働き方 | `MiniAI_PySim/sil/run_headless.py` | `main()` の `suck = ...`（平らな区間の判定、浮いたときの減り方）、転がり抵抗は `SUCTION_CRR`。ヘッドレス版だけの機能（UE にはない） |
 | 周回・コースアウト・停止の判定 | `MiniAI_PySim/sil/run_headless.py` | `main()` のループの終わり（`offtrack` `outside` `slow_t` `outcome = ...`）。条件は 4.3 |
 | グラフの内容 | `MiniAI_PySim/sil/run_headless.py` | `plot()` |
 | 3D 再生の視点・表示の文字 | `MiniAI_PySim/sil/replay_headless.py` | 実機の画角は `REAL_OUT` `REAL_UP` `REAL_LOOK` `REAL_HFOV`（UE の `overview` と揃えてある）と `set_real()`、ほかに `set_follow()`（距離 `distance`・見下ろす角度 `elevation`）、`set_top()`、`caption()` |

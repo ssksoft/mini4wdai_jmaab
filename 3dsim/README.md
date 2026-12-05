@@ -34,7 +34,7 @@
 │   ├─ scan_fbx/        3D スキャンから作った見た目用のデータ
 │   └─ opt/             ラップタイム最適化の試行設定（ue/run_opt.py が読む）
 ├─ MiniAI_PySim/        Python 制御
-│   ├─ controllers/     制御（lc_brake.py = サンプル、template.py = ひな形、local/ = 個人用・Git 対象外）
+│   ├─ controllers/     制御（lc_brake.py = サンプル、template.py = ひな形、real_v2〜v4.py = 実機と同じ制御（v4 が今の既定）、local/ = 個人用・Git 対象外）
 │   ├─ sil/             ドライバー・電池・モーター・IMU のモデル（sil_core.py）、ヘッドレス実行（run_headless.py）
 │   ├─ tools/           check_env.py（UE の環境チェック）、headless.py / check_headless.py / sweep_headless.py（ヘッドレス版）、build_docs.py（PDF 生成）
 │   ├─ tests/           モデルとヘッドレス版の自動テスト（GitHub Actions で実行）
