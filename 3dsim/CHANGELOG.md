@@ -6,6 +6,18 @@
 - 機能を足したとき：マイナーを上げる
 - 不具合を直したとき：パッチを上げる
 
+## v1.2.0（2026-12-05）
+
+### 追加：実機と同じ制御
+- `MiniAI_PySim/controllers/real_v2.py`〜`real_v4.py`：実機のファームウェア（`optimize_running/optimize_running.ino`）と同じ制御です。
+  - `real_v2`：登り口の手前と登り口でブレーキ（`SPEED_CTRL` 0）
+  - `real_v3`：カーブで測った速度が上限を超えたときだけブレーキ（`SPEED_CTRL` 1）
+  - `real_v4`：電池の電圧と IMU から速度を推定し、場所ごとの上限を守るように出力を決める（`SPEED_CTRL` 2、実機の既定）
+- 実機の記録に合わせたモーターと電池（`sil_core.py`）：`--motor machdash_pro_real`（駆動系の摩擦込み）、`--battery nimh2_measured`（新品未充電の実測値）。
+
+### 追加：吸引力（ヘッドレス版のみ）
+- `--design downforce=1.0` で、車重の 1 倍の吸引力を加えます。平らな区間だけで働き、床から 3 mm 浮くと 0 になります。押し付ける力の 3% を転がり抵抗として足します（`run_headless.py` の `SUCTION_CRR`、仮定）。既定は 0 で、これまでの結果は変わりません。
+
 ## v1.1.0（2026-11-27）
 
 ### 追加：ヘッドレス版（UE なし、Python ＋ MuJoCo）

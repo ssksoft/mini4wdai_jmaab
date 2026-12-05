@@ -77,5 +77,7 @@ py import m4wd_drive as D; D.start_py("lc_brake", motor="machdash_pro", params={
 | フォルダ | 内容 |
 |---|---|
 | [3dsim/](3dsim/) | シミュレーション一式（ヘッドレス版・UE 版。マニュアルは [ヘッドレス版 詳細](3dsim/docs/headless_manual.md) ／ [UE 版 詳細](3dsim/docs/manual.md)）（詳細は [3dsim/README.md](3dsim/README.md)、変更履歴は [3dsim/CHANGELOG.md](3dsim/CHANGELOG.md)） |
+| [optimize_running/](optimize_running/) | 実機の走行と最適化：ファームウェア（`optimize_running.ino`）、BLE で走らせて記録を受け取る `runFastest.m`、解析 `analyze_run.py`、走行の記録。手順と安全ルールは [optimize_running/CLAUDE.md](optimize_running/CLAUDE.md) |
+| [mbse/](mbse/) | システムとしての検討：要求と設計変数（[requirements_and_design.md](mbse/requirements_and_design.md)）、感度分析・電池・吸引ファンの比較。[mbse/capella/](mbse/capella/README.md) に Capella のシステムモデルと、シミュレーション・実走との連携 |
 | `control_motor/` `get_imu/` `get_imu_with_run/` `led/` | XIAO MG24 用の Arduino スケッチ |
 | `03_models/` `04_data/` `resources/` `xiao_codegen_sample_ert_rtw/`、`Mini4WDAI.prj` | MATLAB / Simulink プロジェクト関連（モデル・データ・コード生成） |
