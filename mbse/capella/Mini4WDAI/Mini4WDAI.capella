@@ -1,0 +1,954 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Capella_Version_7.1.1-->
+<org.polarsys.capella.core.data.capellamodeller:Project xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:libraries="http://www.polarsys.org/capella/common/libraries/7.0.0"
+    xmlns:org.polarsys.capella.core.data.capellacommon="http://www.polarsys.org/capella/core/common/7.0.0"
+    xmlns:org.polarsys.capella.core.data.capellacore="http://www.polarsys.org/capella/core/core/7.0.0"
+    xmlns:org.polarsys.capella.core.data.capellamodeller="http://www.polarsys.org/capella/core/modeller/7.0.0"
+    xmlns:org.polarsys.capella.core.data.cs="http://www.polarsys.org/capella/core/cs/7.0.0"
+    xmlns:org.polarsys.capella.core.data.ctx="http://www.polarsys.org/capella/core/ctx/7.0.0"
+    xmlns:org.polarsys.capella.core.data.epbs="http://www.polarsys.org/capella/core/epbs/7.0.0"
+    xmlns:org.polarsys.capella.core.data.fa="http://www.polarsys.org/capella/core/fa/7.0.0"
+    xmlns:org.polarsys.capella.core.data.information="http://www.polarsys.org/capella/core/information/7.0.0"
+    xmlns:org.polarsys.capella.core.data.information.datavalue="http://www.polarsys.org/capella/core/information/datavalue/7.0.0"
+    xmlns:org.polarsys.capella.core.data.interaction="http://www.polarsys.org/capella/core/interaction/7.0.0"
+    xmlns:org.polarsys.capella.core.data.la="http://www.polarsys.org/capella/core/la/7.0.0"
+    xmlns:org.polarsys.capella.core.data.oa="http://www.polarsys.org/capella/core/oa/7.0.0"
+    xmlns:org.polarsys.capella.core.data.pa="http://www.polarsys.org/capella/core/pa/7.0.0"
+    xmlns:org.polarsys.capella.core.data.pa.deployment="http://www.polarsys.org/capella/core/pa/deployment/7.0.0" id="f37a3ec5-4558-566e-b2e6-ff09f807ddde" name="Mini4WDAI">
+  <ownedExtensions xsi:type="libraries:ModelInformation" id="dbfbfd37-c520-5c23-a3f5-08a8bb329142"/>
+  <ownedModelRoots xsi:type="org.polarsys.capella.core.data.capellamodeller:SystemEngineering" id="f6d17605-9834-515a-8fb9-17e936e0f5ba" name="Mini4WDAI">
+    <ownedArchitectures xsi:type="org.polarsys.capella.core.data.oa:OperationalAnalysis" id="24298423-33f4-5c38-bb8b-bc6b5bc498fd" name="Operational Analysis">
+      <ownedFunctionPkg xsi:type="org.polarsys.capella.core.data.oa:OperationalActivityPkg" id="061c765e-59fb-5c21-939f-1e569a9173c3" name="Operational Activities">
+        <ownedOperationalActivities xsi:type="org.polarsys.capella.core.data.oa:OperationalActivity" id="73955755-d350-596a-a0b7-93e1913862ae" name="Root Operational Activity">
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.oa:OperationalActivity" id="92372247-fb1b-5c24-a58f-1ebcd2c98888" name="走り方の設定を決める"/>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.oa:OperationalActivity" id="1f2fa002-b504-5777-92db-7e8b87c4c639" name="車を走らせる"/>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.oa:OperationalActivity" id="053fe405-d988-5401-88e2-3c382f944342" name="結果を確かめる"/>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.oa:OperationalActivity" id="eaa6de3c-40f2-5da7-b6b0-60a364200420" name="走る道を与える"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="62a1ad1a-88a1-59df-bcd6-be2977ebf3db" name="設定" target="#1f2fa002-b504-5777-92db-7e8b87c4c639" source="#92372247-fb1b-5c24-a58f-1ebcd2c98888"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="7a9caa5c-5d2e-5925-b3f1-f3fdd7e366e5" name="走る車" target="#eaa6de3c-40f2-5da7-b6b0-60a364200420" source="#1f2fa002-b504-5777-92db-7e8b87c4c639"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="176b4156-76aa-5d8d-b28e-6a17e97f08cd" name="走行の様子" target="#053fe405-d988-5401-88e2-3c382f944342" source="#eaa6de3c-40f2-5da7-b6b0-60a364200420"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="5cfa8acf-e3fe-5384-911a-e54eeda4f806" name="改善点" target="#92372247-fb1b-5c24-a58f-1ebcd2c98888" source="#053fe405-d988-5401-88e2-3c382f944342"/>
+        </ownedOperationalActivities>
+      </ownedFunctionPkg>
+      <ownedAbstractCapabilityPkg xsi:type="org.polarsys.capella.core.data.oa:OperationalCapabilityPkg" id="7b065ac3-3c53-509c-a9da-6abddf663731" name="Operational Capabilities">
+        <ownedOperationalCapabilities xsi:type="org.polarsys.capella.core.data.oa:OperationalCapability" id="c076f282-829e-5239-9723-93894859db6f" name="コースを速く完走させる">
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="3bc2b5e2-d6a9-58ae-8bfd-82986144e6c7" involved="#92372247-fb1b-5c24-a58f-1ebcd2c98888"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="54c00e4b-788f-58a5-af3f-fe48f7e10e62" involved="#1f2fa002-b504-5777-92db-7e8b87c4c639"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="c60fae6f-150f-587e-8dc7-2802653b9abd" involved="#053fe405-d988-5401-88e2-3c382f944342"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="36637bb7-e7a5-5cc2-b2bb-5d18f3dd0065" involved="#eaa6de3c-40f2-5da7-b6b0-60a364200420"/>
+          <ownedEntityOperationalCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.oa:EntityOperationalCapabilityInvolvement" id="675c367b-714d-5e3c-a1b7-51f972481bdf" involved="#5f3637a7-d711-5931-a5cb-81322088c259"/>
+          <ownedEntityOperationalCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.oa:EntityOperationalCapabilityInvolvement" id="ed4380dc-e3f9-54bd-9459-4146184c31fe" involved="#03f6df8e-e6b6-5ddd-a555-b0688522cc60"/>
+        </ownedOperationalCapabilities>
+      </ownedAbstractCapabilityPkg>
+      <ownedInterfacePkg xsi:type="org.polarsys.capella.core.data.cs:InterfacePkg" id="3c38ce3b-034b-5259-9624-ea251c130d14" name="Interfaces"/>
+      <ownedDataPkg xsi:type="org.polarsys.capella.core.data.information:DataPkg" id="83d7d59e-5b95-5a5f-8bad-9f99ad484298" name="Data"/>
+      <ownedEntityPkg xsi:type="org.polarsys.capella.core.data.oa:EntityPkg" id="e219d74f-8573-5ffc-8acb-7a99ea1988c8" name="Operational Entities">
+        <ownedEntities xsi:type="org.polarsys.capella.core.data.oa:Entity" id="5f3637a7-d711-5931-a5cb-81322088c259" name="走らせる人" actor="true" human="true">
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="29ba13d3-5863-5833-86e8-ef6aaf71a64e" targetElement="#92372247-fb1b-5c24-a58f-1ebcd2c98888" sourceElement="#5f3637a7-d711-5931-a5cb-81322088c259"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="bd1797a9-61b4-5de0-b4cf-b8f31d8e6962" targetElement="#1f2fa002-b504-5777-92db-7e8b87c4c639" sourceElement="#5f3637a7-d711-5931-a5cb-81322088c259"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="42617c18-17a1-5ec5-91d8-e18c9ffadfa8" targetElement="#053fe405-d988-5401-88e2-3c382f944342" sourceElement="#5f3637a7-d711-5931-a5cb-81322088c259"/>
+        </ownedEntities>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="159ba7ea-b596-5cb6-b827-c209c761fd94" name="走らせる人" abstractType="#5f3637a7-d711-5931-a5cb-81322088c259"/>
+        <ownedEntities xsi:type="org.polarsys.capella.core.data.oa:Entity" id="03f6df8e-e6b6-5ddd-a555-b0688522cc60" name="コース" actor="true">
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="d4b85c79-4052-5266-b65c-9b221307d8b5" targetElement="#eaa6de3c-40f2-5da7-b6b0-60a364200420" sourceElement="#03f6df8e-e6b6-5ddd-a555-b0688522cc60"/>
+        </ownedEntities>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="9dca0404-161e-5a40-9e27-15fe1864ab6b" name="コース" abstractType="#03f6df8e-e6b6-5ddd-a555-b0688522cc60"/>
+      </ownedEntityPkg>
+    </ownedArchitectures>
+    <ownedArchitectures xsi:type="org.polarsys.capella.core.data.ctx:SystemAnalysis" id="994e0fd3-4a98-5f3c-acb2-3b467e84f444" name="System Analysis">
+      <ownedFunctionPkg xsi:type="org.polarsys.capella.core.data.ctx:SystemFunctionPkg" id="60350d15-8481-5fac-a657-11a914633429" name="System Functions">
+        <ownedSystemFunctions xsi:type="org.polarsys.capella.core.data.ctx:SystemFunction" id="03d1f5a9-2a2e-5104-ade4-dac159cf2a86" name="Root System Function">
+          <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="9cd33a52-3e54-59e8-830a-8b0de6315e90" targetElement="#73955755-d350-596a-a0b7-93e1913862ae" sourceElement="#03d1f5a9-2a2e-5104-ade4-dac159cf2a86"/>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.ctx:SystemFunction" id="811f08fe-fa33-592c-bae8-361fa6070263" name="設定と走行の指示を送る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="08c16e15-8c55-5db0-92fb-01be13708721" targetElement="#1f2fa002-b504-5777-92db-7e8b87c4c639" sourceElement="#811f08fe-fa33-592c-bae8-361fa6070263"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="3b685f3b-20e5-5559-b79b-a45f8d3517d1" name="設定と走行の指示 → コースアウトせずに速く走る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.ctx:SystemFunction" id="9f5fc0f5-87e3-5606-8d96-e06cf24ef2a6" name="走行記録を解析する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="6acd74d1-c739-541d-8e76-5fdf5d26551c" targetElement="#053fe405-d988-5401-88e2-3c382f944342" sourceElement="#9f5fc0f5-87e3-5606-8d96-e06cf24ef2a6"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="39cf6d10-bcea-5e75-af2d-6ecfca06a746" name="走行記録 ← 走行を記録して送る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.ctx:SystemFunction" id="63870569-b625-5d53-acbb-caafea7cc06b" name="コースアウトせずに速く走る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="412bd3b0-a533-5ac2-a31d-ab689b9a9011" targetElement="#1f2fa002-b504-5777-92db-7e8b87c4c639" sourceElement="#63870569-b625-5d53-acbb-caafea7cc06b"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="a1213dd4-6155-5cdc-8a78-b2101477ab4b" name="設定と走行の指示 ← 設定と走行の指示を送る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="c1976e1f-d7b9-5e71-bafb-4374894152db" name="走行中の値 → 走行を記録して送る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="375972ab-dae5-59e0-86bf-9d849c81ce76" name="車が押す力 → 路面と壁で車を支える"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="d1001dff-0d6c-51e9-8f63-413627ae9af9" name="路面と壁からの力 ← 路面と壁で車を支える"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.ctx:SystemFunction" id="8d31a016-b00d-5e0b-aff7-a78e473052e4" name="走行を記録して送る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="178213e9-66ac-57fb-8f15-156cc84e2500" targetElement="#053fe405-d988-5401-88e2-3c382f944342" sourceElement="#8d31a016-b00d-5e0b-aff7-a78e473052e4"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="59febe89-4990-54b0-a701-6b570184f1c2" name="走行中の値 ← コースアウトせずに速く走る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="f63c23a2-cfc9-55b4-91ac-da3ff7a1865e" name="走行記録 → 走行記録を解析する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.ctx:SystemFunction" id="a76d901a-7302-5a04-b656-1460925cfee9" name="路面と壁で車を支える">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="dd846387-6fa3-55a1-9115-6ba2972754e3" targetElement="#eaa6de3c-40f2-5da7-b6b0-60a364200420" sourceElement="#a76d901a-7302-5a04-b656-1460925cfee9"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="65a9899e-34b9-5174-9647-09c05b6d76ff" name="車が押す力 ← コースアウトせずに速く走る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="0d9aab9b-8329-5b8e-b216-99d44a71aac8" name="路面と壁からの力 → コースアウトせずに速く走る"/>
+          </ownedFunctions>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="51068f26-44ff-5a2f-b02c-713c0f00610b" name="設定と走行の指示" target="#a1213dd4-6155-5cdc-8a78-b2101477ab4b" source="#3b685f3b-20e5-5559-b79b-a45f8d3517d1"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="57786df2-a299-5014-be0e-e8e13f6fadba" name="走行中の値" target="#59febe89-4990-54b0-a701-6b570184f1c2" source="#c1976e1f-d7b9-5e71-bafb-4374894152db"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="cfca1732-f16b-5526-a605-c091a1c10674" name="走行記録" target="#39cf6d10-bcea-5e75-af2d-6ecfca06a746" source="#f63c23a2-cfc9-55b4-91ac-da3ff7a1865e"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="d4806756-de39-5bc8-ace7-fca94a589ad5" name="車が押す力" target="#65a9899e-34b9-5174-9647-09c05b6d76ff" source="#375972ab-dae5-59e0-86bf-9d849c81ce76"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="e4ee2ce8-fa64-5918-93f0-169027dc13c1" name="路面と壁からの力" target="#d1001dff-0d6c-51e9-8f63-413627ae9af9" source="#0d9aab9b-8329-5b8e-b216-99d44a71aac8"/>
+        </ownedSystemFunctions>
+      </ownedFunctionPkg>
+      <ownedAbstractCapabilityPkg xsi:type="org.polarsys.capella.core.data.ctx:CapabilityPkg" id="f9ed1740-df46-5974-ad71-9ce95998493a" name="Capabilities">
+        <ownedCapabilities xsi:type="org.polarsys.capella.core.data.ctx:Capability" id="3f64d8ed-f832-5622-9a07-749e33308eba" name="コースを速く完走する">
+          <ownedAbstractCapabilityRealizations xsi:type="org.polarsys.capella.core.data.interaction:AbstractCapabilityRealization" id="59f8256e-1288-5082-b018-d65ebf73bc42" targetElement="#c076f282-829e-5239-9723-93894859db6f" sourceElement="#3f64d8ed-f832-5622-9a07-749e33308eba"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="f1c7d7fb-d1da-5568-9f0d-e0f01e9807bc" involved="#811f08fe-fa33-592c-bae8-361fa6070263"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="ddb0b1d5-183a-53f3-aeec-b47fc838c388" involved="#9f5fc0f5-87e3-5606-8d96-e06cf24ef2a6"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="77b69b73-13d7-585b-90b0-e3d4bbfc6d67" involved="#63870569-b625-5d53-acbb-caafea7cc06b"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="71b1bb91-39a5-5fcb-97d2-a50afa86a0fa" involved="#8d31a016-b00d-5e0b-aff7-a78e473052e4"/>
+          <ownedAbstractFunctionAbstractCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.interaction:AbstractFunctionAbstractCapabilityInvolvement" id="83297185-9dd6-5641-a060-60216958b776" involved="#a76d901a-7302-5a04-b656-1460925cfee9"/>
+          <ownedCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.ctx:CapabilityInvolvement" id="72cc930e-ad0e-529e-985b-659b41be1f07" involved="#c394817a-cc37-5974-884a-606828134a3f"/>
+          <ownedCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.ctx:CapabilityInvolvement" id="66ec50c9-cfa8-5de4-a1d4-63e37722e6c0" involved="#c8096132-76a6-5bae-9854-2f4229157d2e"/>
+          <ownedCapabilityInvolvements xsi:type="org.polarsys.capella.core.data.ctx:CapabilityInvolvement" id="6b748143-cd7c-5823-8999-0e398ea1ef68" involved="#d4c86f53-8b0b-5de5-a0f6-e104aea393a7"/>
+        </ownedCapabilities>
+      </ownedAbstractCapabilityPkg>
+      <ownedInterfacePkg xsi:type="org.polarsys.capella.core.data.cs:InterfacePkg" id="da4c7220-238d-508f-8906-fcebb06c5756" name="Interfaces"/>
+      <ownedDataPkg xsi:type="org.polarsys.capella.core.data.information:DataPkg" id="94d34e12-0bee-5599-9e10-037fd7260d42" name="Data"/>
+      <ownedSystemComponentPkg xsi:type="org.polarsys.capella.core.data.ctx:SystemComponentPkg" id="3af0fc6d-6c17-5698-a151-98dc4038e80c" name="Structure">
+        <ownedSystemComponents xsi:type="org.polarsys.capella.core.data.ctx:SystemComponent" id="c394817a-cc37-5974-884a-606828134a3f" name="ミニ四駆AI">
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="6d4a7d4a-e814-5609-a797-ec0aac08f929" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#c394817a-cc37-5974-884a-606828134a3f"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="e82aea01-5b9e-5da8-8c21-9ade2305cb41" targetElement="#8d31a016-b00d-5e0b-aff7-a78e473052e4" sourceElement="#c394817a-cc37-5974-884a-606828134a3f"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="2cc22783-f66d-5812-a72b-01ceed24b90a" name="CP 設定と走行の指示" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9cfa5cc5-d2d4-58ba-a2a2-db7f92bb8e46" targetElement="#a1213dd4-6155-5cdc-8a78-b2101477ab4b" sourceElement="#2cc22783-f66d-5812-a72b-01ceed24b90a"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="b7f31fcb-a07a-5de5-a8b1-3f97c93a7502" name="CP 走行記録" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="07bfe954-b80f-58c3-8f16-1b3a2392fc37" targetElement="#f63c23a2-cfc9-55b4-91ac-da3ff7a1865e" sourceElement="#b7f31fcb-a07a-5de5-a8b1-3f97c93a7502"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="a4c5ee12-7f83-5210-98db-3e96b91a4e2c" name="CP 車が押す力" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="51bd9918-a35c-58f1-86bf-ea74bc818f27" targetElement="#375972ab-dae5-59e0-86bf-9d849c81ce76" sourceElement="#a4c5ee12-7f83-5210-98db-3e96b91a4e2c"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="65542604-2254-5118-a27d-4ecaced78c32" name="CP 路面と壁からの力" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="1c4dfc3a-0a0e-5035-9982-cdbf6394b639" targetElement="#d1001dff-0d6c-51e9-8f63-413627ae9af9" sourceElement="#65542604-2254-5118-a27d-4ecaced78c32"/>
+          </ownedFeatures>
+        </ownedSystemComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="f8c0603c-a48c-5e53-a1a2-441e3a1b0fb3" name="ミニ四駆AI" abstractType="#c394817a-cc37-5974-884a-606828134a3f"/>
+        <ownedSystemComponents xsi:type="org.polarsys.capella.core.data.ctx:SystemComponent" id="c8096132-76a6-5bae-9854-2f4229157d2e" name="走らせる人（PC）" actor="true" human="true">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="45aa06a8-d509-524e-816c-ff17aca2f18b" targetElement="#5f3637a7-d711-5931-a5cb-81322088c259" sourceElement="#c8096132-76a6-5bae-9854-2f4229157d2e"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="d873f3c2-bab8-582e-9243-b4bb27de82f3" targetElement="#811f08fe-fa33-592c-bae8-361fa6070263" sourceElement="#c8096132-76a6-5bae-9854-2f4229157d2e"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="0e86a714-1be7-57f7-b7aa-c4f608778c43" targetElement="#9f5fc0f5-87e3-5606-8d96-e06cf24ef2a6" sourceElement="#c8096132-76a6-5bae-9854-2f4229157d2e"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="7cf72dc5-53fb-58e0-a85c-7ce0141cb9c5" name="CP 設定と走行の指示" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9636a789-350b-50aa-b961-5c370fdce79c" targetElement="#3b685f3b-20e5-5559-b79b-a45f8d3517d1" sourceElement="#7cf72dc5-53fb-58e0-a85c-7ce0141cb9c5"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="b067b79b-d3ff-5b3b-ac06-66e202ba731e" name="CP 走行記録" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="af1e0d0c-a238-51ea-9a93-b4cf2d993cc0" targetElement="#39cf6d10-bcea-5e75-af2d-6ecfca06a746" sourceElement="#b067b79b-d3ff-5b3b-ac06-66e202ba731e"/>
+          </ownedFeatures>
+        </ownedSystemComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="bf840704-a943-5dbe-b8c1-dde5938a468e" name="走らせる人（PC）" abstractType="#c8096132-76a6-5bae-9854-2f4229157d2e"/>
+        <ownedSystemComponents xsi:type="org.polarsys.capella.core.data.ctx:SystemComponent" id="d4c86f53-8b0b-5de5-a0f6-e104aea393a7" name="コース" actor="true">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="ead20dda-95c6-5921-86aa-95b63f4ada28" targetElement="#03f6df8e-e6b6-5ddd-a555-b0688522cc60" sourceElement="#d4c86f53-8b0b-5de5-a0f6-e104aea393a7"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="4afb7bc7-9361-56b4-a382-c8427dfe7d6c" targetElement="#a76d901a-7302-5a04-b656-1460925cfee9" sourceElement="#d4c86f53-8b0b-5de5-a0f6-e104aea393a7"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="4cd46e49-8c0c-59dc-bceb-be117095d560" name="CP 車が押す力" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="fd421781-4617-5920-934d-ef799a8dbd14" targetElement="#65a9899e-34b9-5174-9647-09c05b6d76ff" sourceElement="#4cd46e49-8c0c-59dc-bceb-be117095d560"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="1b1f340f-354e-50e7-b1e5-d14bbc05957f" name="CP 路面と壁からの力" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="a617ef25-1e96-5daf-a9ab-0426a4cbe48c" targetElement="#0d9aab9b-8329-5b8e-b216-99d44a71aac8" sourceElement="#1b1f340f-354e-50e7-b1e5-d14bbc05957f"/>
+          </ownedFeatures>
+        </ownedSystemComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="1db923b5-a772-510e-8259-212f210016fc" name="コース" abstractType="#d4c86f53-8b0b-5de5-a0f6-e104aea393a7"/>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="2fc36699-73a9-5ec8-87cb-d76845807a98" name="設定と走行の指示" source="#7cf72dc5-53fb-58e0-a85c-7ce0141cb9c5" target="#2cc22783-f66d-5812-a72b-01ceed24b90a" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="b4493a5b-b6c4-5396-92d5-698746c34f05" targetElement="#51068f26-44ff-5a2f-b02c-713c0f00610b" sourceElement="#2fc36699-73a9-5ec8-87cb-d76845807a98"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="fff720cd-b191-573d-a5b1-a8d8b7e65285" name="走行記録" source="#b7f31fcb-a07a-5de5-a8b1-3f97c93a7502" target="#b067b79b-d3ff-5b3b-ac06-66e202ba731e" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="52e921f4-3bea-5eac-9485-a94c9f232be6" targetElement="#cfca1732-f16b-5526-a605-c091a1c10674" sourceElement="#fff720cd-b191-573d-a5b1-a8d8b7e65285"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="3bc99acf-edb3-5810-b637-b3973aca874e" name="車が押す力" source="#a4c5ee12-7f83-5210-98db-3e96b91a4e2c" target="#4cd46e49-8c0c-59dc-bceb-be117095d560" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="9e97f86d-a919-5cab-90e8-ed1e1752a40a" targetElement="#d4806756-de39-5bc8-ace7-fca94a589ad5" sourceElement="#3bc99acf-edb3-5810-b637-b3973aca874e"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="2781b645-3f09-53a8-b783-f8a7e609da22" name="路面と壁からの力" source="#1b1f340f-354e-50e7-b1e5-d14bbc05957f" target="#65542604-2254-5118-a27d-4ecaced78c32" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="20b7cd08-cd12-58ed-b21a-287743227606" targetElement="#e4ee2ce8-fa64-5918-93f0-169027dc13c1" sourceElement="#2781b645-3f09-53a8-b783-f8a7e609da22"/>
+        </ownedComponentExchanges>
+      </ownedSystemComponentPkg>
+      <ownedMissionPkg xsi:type="org.polarsys.capella.core.data.ctx:MissionPkg" id="9e46e847-0a21-59ee-80d9-f2e9153b2801" name="Missions">
+        <ownedMissions xsi:type="org.polarsys.capella.core.data.ctx:Mission" id="948c5bcf-c5c7-5180-8dde-3fb20608bfc9" name="安定して速く走る">
+          <ownedCapabilityExploitations xsi:type="org.polarsys.capella.core.data.ctx:CapabilityExploitation" id="9e0387f8-618d-5ad8-b3fc-4237ba48e42f" capability="#3f64d8ed-f832-5622-9a07-749e33308eba"/>
+          <ownedMissionInvolvements xsi:type="org.polarsys.capella.core.data.ctx:MissionInvolvement" id="8d542183-a84f-5c61-bcc0-c5e4a04aaa1e" involved="#c394817a-cc37-5974-884a-606828134a3f"/>
+          <ownedMissionInvolvements xsi:type="org.polarsys.capella.core.data.ctx:MissionInvolvement" id="df0380ec-7884-5351-8329-951caaf14b45" involved="#c8096132-76a6-5bae-9854-2f4229157d2e"/>
+          <ownedMissionInvolvements xsi:type="org.polarsys.capella.core.data.ctx:MissionInvolvement" id="d92d957d-1dfd-52ab-a4f7-492fecaccfb0" involved="#d4c86f53-8b0b-5de5-a0f6-e104aea393a7"/>
+        </ownedMissions>
+      </ownedMissionPkg>
+      <ownedConstraints xsi:type="org.polarsys.capella.core.data.capellacore:Constraint" id="2f993de4-6af9-548c-ad5a-44818c7fc0c9" name="R1 速い" constrainedElements="#63870569-b625-5d53-acbb-caafea7cc06b" appliedPropertyValues="#0e9118e5-585f-5f76-ae9a-29db476797a8 #3a1ef338-fb4e-518c-ba83-d6a2dc1f8af4 #8f623fad-c97f-5e54-b310-f4a2de76cd47 #03582994-4eb4-5a1e-88e1-a4f2bf0f6102">
+        <ownedSpecification xsi:type="org.polarsys.capella.core.data.information.datavalue:OpaqueExpression" id="4e1952f9-e6f7-525a-b2e8-13982759aa14" name="R1 速い">
+          <bodies>5 周の合計 7.0 秒以下（案）</bodies>
+          <languages>capella:linkedText</languages>
+        </ownedSpecification>
+        <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="03582994-4eb4-5a1e-88e1-a4f2bf0f6102" name="目標 5 周の合計 [s] 以下" value="7.0"/>
+      </ownedConstraints>
+      <ownedConstraints xsi:type="org.polarsys.capella.core.data.capellacore:Constraint" id="533f2575-c726-5e86-b60e-66832018d607" name="R2 コースアウトしない" constrainedElements="#63870569-b625-5d53-acbb-caafea7cc06b" appliedPropertyValues="#8ec1cd95-52e1-5766-9e29-24477f181908 #2a6ff547-5c4f-51d9-ad5f-7aaa816dc503 #d591d422-ea74-50de-9e8c-9078ec9e91e9 #b041aa39-b7cd-5c46-9497-6e0d641bdbe7">
+        <ownedSpecification xsi:type="org.polarsys.capella.core.data.information.datavalue:OpaqueExpression" id="aa624cee-c63d-5ce2-992d-d57a323fedcc" name="R2 コースアウトしない">
+          <bodies>実走 10 回で 0 回、シミュレーションで 5% 以下（案）</bodies>
+          <languages>capella:linkedText</languages>
+        </ownedSpecification>
+        <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="b041aa39-b7cd-5c46-9497-6e0d641bdbe7" name="目標 完走率 [%] 以上" value="95.0"/>
+      </ownedConstraints>
+      <ownedConstraints xsi:type="org.polarsys.capella.core.data.capellacore:Constraint" id="7f27612f-bc6f-58aa-ac12-df0ac35a5440" name="R3 電池が減っても成立する" constrainedElements="#63870569-b625-5d53-acbb-caafea7cc06b" appliedPropertyValues="#afa934e9-570d-5fbd-b0af-a5535ac3b709 #cdad033b-c382-5d48-a8f9-430599b89863 #42ac459b-d9c4-5297-b6c1-f9797a4ce66d">
+        <ownedSpecification xsi:type="org.polarsys.capella.core.data.information.datavalue:OpaqueExpression" id="3604dbca-a669-5cd6-ab1e-311a8c253fb9" name="R3 電池が減っても成立する">
+          <bodies>満充電から使い終わりまで R2 を満たす</bodies>
+          <languages>capella:linkedText</languages>
+        </ownedSpecification>
+      </ownedConstraints>
+      <ownedConstraints xsi:type="org.polarsys.capella.core.data.capellacore:Constraint" id="725f9714-5214-50ec-a740-ac1c572bfbe0" name="R4 部品の制約" constrainedElements="#c394817a-cc37-5974-884a-606828134a3f">
+        <ownedSpecification xsi:type="org.polarsys.capella.core.data.information.datavalue:OpaqueExpression" id="d1a645c1-244f-5373-9a76-0d1fcfe145fd" name="R4 部品の制約">
+          <bodies>市販のミニ四駆部品か、その改造で作れる</bodies>
+          <languages>capella:linkedText</languages>
+        </ownedSpecification>
+      </ownedConstraints>
+      <ownedConstraints xsi:type="org.polarsys.capella.core.data.capellacore:Constraint" id="f87cada4-0a31-57d5-97d5-9fc43106f690" name="R5 電池と基板を壊さない" constrainedElements="#c394817a-cc37-5974-884a-606828134a3f">
+        <ownedSpecification xsi:type="org.polarsys.capella.core.data.information.datavalue:OpaqueExpression" id="e872f6cf-a524-5b76-b370-058d752ace5a" name="R5 電池と基板を壊さない">
+          <bodies>LiPo は 1 セルのみ。過放電の前に止まる</bodies>
+          <languages>capella:linkedText</languages>
+        </ownedSpecification>
+      </ownedConstraints>
+      <ownedOperationalAnalysisRealizations xsi:type="org.polarsys.capella.core.data.ctx:OperationalAnalysisRealization" id="8d6ad8f6-90a0-57b1-8cb9-ca8d8b71db7f" targetElement="#24298423-33f4-5c38-bb8b-bc6b5bc498fd" sourceElement="#994e0fd3-4a98-5f3c-acb2-3b467e84f444"/>
+    </ownedArchitectures>
+    <ownedArchitectures xsi:type="org.polarsys.capella.core.data.la:LogicalArchitecture" id="8a9c2f31-60a2-56ce-ae34-52a87ac53657" name="Logical Architecture">
+      <ownedFunctionPkg xsi:type="org.polarsys.capella.core.data.la:LogicalFunctionPkg" id="5ff21f79-1396-5dc7-b9ac-fbfa26e5ecbf" name="Logical Functions">
+        <ownedLogicalFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="042ac2f5-4030-54aa-b739-20a93290bb32" name="Root Logical Function">
+          <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="54e65f64-f1ac-5460-ba30-c1ff59c911ab" targetElement="#03d1f5a9-2a2e-5104-ade4-dac159cf2a86" sourceElement="#042ac2f5-4030-54aa-b739-20a93290bb32"/>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="38215ced-8248-5e6b-ab4f-8b4b540c0fcd" name="設定と走行の指示を送る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="0698cbd1-26d3-5888-bed6-01d95dc510ef" targetElement="#811f08fe-fa33-592c-bae8-361fa6070263" sourceElement="#38215ced-8248-5e6b-ab4f-8b4b540c0fcd"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="b4c27d70-a12f-509e-ba97-741359429b09" name="設定と走行の指示 → 設定を受け取る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="653b0014-697c-54d2-8ef0-ac037b707131" name="走行記録を解析する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="233578b1-9f26-5d96-b072-ddbc93f5d59e" targetElement="#9f5fc0f5-87e3-5606-8d96-e06cf24ef2a6" sourceElement="#653b0014-697c-54d2-8ef0-ac037b707131"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="58509232-9367-55dd-a718-d4ac92a83993" name="走行記録 ← 走行を記録して送る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="756f9d10-038e-5134-a627-4a4ecf4355e6" name="路面と壁で車を支える">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="1d2b15f2-6731-5244-93fb-26c829fc2448" targetElement="#a76d901a-7302-5a04-b656-1460925cfee9" sourceElement="#756f9d10-038e-5134-a627-4a4ecf4355e6"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="7890ec6f-9314-5769-8aca-184b6570f728" name="車が押す力 ← 車を進める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="2b64857f-75c2-5473-9b29-f67142de5860" name="車の動き → 車の回転を測る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="8b922c60-da23-5c74-bbec-1e8e41d01b21" name="車の回転を測る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="5a8f4877-ebff-50da-9c86-a6bd18bcd718" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#8b922c60-da23-5c74-bbec-1e8e41d01b21"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="b5211aec-3ff6-5bcb-ad78-baa914f3d55c" name="曲がる速さ → 速度を推定する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="f6b97a57-4b47-544a-b335-cc1ce4e584a2" name="車の向き → 場所ごとの上限を決める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="2dc0878f-21ba-5b35-86d7-f18ebd7a22f3" name="機首上げの速さ → 登り口を検出する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="6d44e3c4-01f9-53dc-ae4c-2e5cea54ae02" name="IMU の値 → 走行を記録して送る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="6e617fc8-9691-5b95-afa7-8a8fac64433f" name="車の動き ← 路面と壁で車を支える"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="44f9b03a-236b-5ce9-864e-d4988343c151" name="電池の電圧を測る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="405b44e0-47df-5d62-8174-4f4883daac1e" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#44f9b03a-236b-5ce9-864e-d4988343c151"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="fe2cb437-e1b5-5be1-89a8-6f0c116f0202" name="静止時の電圧 → 速度を推定する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="9e2ada01-91b0-5fd6-bd3e-a1b91a2529cc" name="静止時の電圧 → モーターの出力を計算する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="a66774ca-4cbf-5c1c-94f1-51adb7743e8d" name="電池の電圧 ← 電力を供給する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="fb059231-2132-58ff-8251-f9790c35bfc4" name="速度を推定する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="9b906120-1e8a-5429-ad6e-a563dfbe83bc" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#fb059231-2132-58ff-8251-f9790c35bfc4"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="909bb484-6d87-528a-a580-b432c4bed73c" name="曲がる速さ ← 車の回転を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="5bb199bd-9f34-5998-b3a5-b0e840fbecfc" name="静止時の電圧 ← 電池の電圧を測る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="dd965540-b8ff-538f-990d-b4251f398ef9" name="推定速度 → モーターの出力を計算する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="8b98c96e-b04e-528c-9e2d-d5ce67f25aff" name="現在の出力 ← モーターの出力を計算する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="05ca7913-3c11-5878-b239-da088fb1e61a" name="登り口を検出する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="8d9380a8-6baa-5db0-980f-42776964b5b8" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#05ca7913-3c11-5878-b239-da088fb1e61a"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="c6a7f980-467e-57b0-a378-e57b3412e4e7" name="機首上げの速さ ← 車の回転を測る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="eb0664ae-64f4-5166-8c8b-4742f388cb42" name="登り口の位置 → 場所ごとの上限を決める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="c3f49dd4-d8b2-55e3-9640-c1ad450b5fac" name="登り口ブレーキの指示 → モーターの出力を計算する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="6dc5f880-5e56-516d-b69e-6ba786a84e85" name="場所ごとの上限を決める">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="80edb792-11c5-5b2e-bacf-a27e681e21ba" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#6dc5f880-5e56-516d-b69e-6ba786a84e85"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="d2b6e63e-eb4b-5b05-8631-b6af38860664" name="上限の設定 ← 設定を受け取る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="0e08970e-d280-54ec-8350-e3df97ef740c" name="車の向き ← 車の回転を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="6b1f39ee-8812-5ac2-8b62-519cfffd91da" name="登り口の位置 ← 登り口を検出する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="9e55882a-6b46-5c2e-a75a-aaaf9cadf7a7" name="上限速度 → モーターの出力を計算する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="2b1b2adf-0476-50d4-a90c-263dc92643dc" name="モーターの出力を計算する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="f148cdfc-d58c-5175-959f-1ddc84f7f7bd" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#2b1b2adf-0476-50d4-a90c-263dc92643dc"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="8d996464-a576-5fac-9063-a32f7077c6bf" name="登り口ブレーキの指示 ← 登り口を検出する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="8b95048d-80c7-5907-ab76-9eeeb03cb4e0" name="静止時の電圧 ← 電池の電圧を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="74dca0fd-c5ae-5a34-866b-173d2cf1cf14" name="推定速度 ← 速度を推定する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="f55864c0-568b-542f-a062-0d83396994fc" name="上限速度 ← 場所ごとの上限を決める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="1039c5db-8dd1-542a-8756-5b912093e6e0" name="現在の出力 → 速度を推定する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="d28e85a5-5dcd-5c4e-9586-b21f308df1e3" name="出力（0〜100%） → 車を進める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="0f669d61-0cf1-586e-84bb-61f542828f52" name="出力の値 → 走行を記録して送る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="051a24a9-5482-56f7-b323-0d3cbe087337" name="車を進める">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="1a60091f-aba4-5e79-8567-261a1f925aeb" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#051a24a9-5482-56f7-b323-0d3cbe087337"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="1f10ec80-e03c-5177-a0f1-3d19935ab452" name="出力（0〜100%） ← モーターの出力を計算する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="5a676eaf-9a85-5de2-9dea-35d16264730d" name="電力 ← 電力を供給する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="5fbe54c6-fa02-5706-917c-f23581612e95" name="車が押す力 → 路面と壁で車を支える"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="a00acabc-7dc8-506a-88a3-24d92f4a3963" name="電力を供給する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="a9e252f0-c1dd-565e-bec4-3c985260926f" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#a00acabc-7dc8-506a-88a3-24d92f4a3963"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="6f61c200-d01e-543a-806d-aa2f0db9803b" name="電力 → 車を進める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="73da8df6-4136-5cbf-a822-208a461d6806" name="電池の電圧 → 電池の電圧を測る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="7ab93b2a-fa5c-55d3-9ca4-ff2a151db420" name="設定を受け取る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="36b65373-b626-5a9a-ab7e-f2e85fcb4197" targetElement="#63870569-b625-5d53-acbb-caafea7cc06b" sourceElement="#7ab93b2a-fa5c-55d3-9ca4-ff2a151db420"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="265d94ae-e580-592d-9702-61c8926e4c31" name="設定と走行の指示 ← 設定と走行の指示を送る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="c2680766-44f9-5f22-b3ae-c2a5b9bfedf7" name="上限の設定 → 場所ごとの上限を決める"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.la:LogicalFunction" id="686def2c-28ef-5941-913f-1347eb49d5a8" name="走行を記録して送る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="327c48d8-008e-5f7f-9f24-26d88ba63688" targetElement="#8d31a016-b00d-5e0b-aff7-a78e473052e4" sourceElement="#686def2c-28ef-5941-913f-1347eb49d5a8"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="c8bc0847-c49e-5302-b082-b4af480eb3b4" name="IMU の値 ← 車の回転を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="60a6e8f4-c939-5895-8383-48fb3dfbed64" name="出力の値 ← モーターの出力を計算する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="87e36862-f54e-584c-a101-be56d0a9fe39" name="走行記録 → 走行記録を解析する"/>
+          </ownedFunctions>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="e7667328-dec5-5ad6-9a31-ee95296c3fe3" name="設定と走行の指示" target="#265d94ae-e580-592d-9702-61c8926e4c31" source="#b4c27d70-a12f-509e-ba97-741359429b09"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="88dd199b-f31c-55bb-ab16-683b3a722627" name="上限の設定" target="#d2b6e63e-eb4b-5b05-8631-b6af38860664" source="#c2680766-44f9-5f22-b3ae-c2a5b9bfedf7"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="9762a8f9-cf63-5baa-b4b9-a3253bd05446" name="曲がる速さ" target="#909bb484-6d87-528a-a580-b432c4bed73c" source="#b5211aec-3ff6-5bcb-ad78-baa914f3d55c"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="27837a72-86fc-5acc-b3c2-b06a87002f16" name="車の向き" target="#0e08970e-d280-54ec-8350-e3df97ef740c" source="#f6b97a57-4b47-544a-b335-cc1ce4e584a2"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="0bd7ed0a-4199-5259-844c-64223ddc215c" name="機首上げの速さ" target="#c6a7f980-467e-57b0-a378-e57b3412e4e7" source="#2dc0878f-21ba-5b35-86d7-f18ebd7a22f3"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="48a6c0bc-cf14-5df6-a891-f2a8813662d9" name="登り口の位置" target="#6b1f39ee-8812-5ac2-8b62-519cfffd91da" source="#eb0664ae-64f4-5166-8c8b-4742f388cb42"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="c3a76c7e-c4a4-552b-bd36-8ea1f8541b8d" name="登り口ブレーキの指示" target="#8d996464-a576-5fac-9063-a32f7077c6bf" source="#c3f49dd4-d8b2-55e3-9640-c1ad450b5fac"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="9f736938-ac3f-59c4-aa87-2ba202c23454" name="静止時の電圧" target="#5bb199bd-9f34-5998-b3a5-b0e840fbecfc" source="#fe2cb437-e1b5-5be1-89a8-6f0c116f0202"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="28f7a893-148c-5f84-a923-1ea690f381bd" name="静止時の電圧" target="#8b95048d-80c7-5907-ab76-9eeeb03cb4e0" source="#9e2ada01-91b0-5fd6-bd3e-a1b91a2529cc"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="94ba5d6e-9a83-5d78-90e8-3a293b03a4d6" name="推定速度" target="#74dca0fd-c5ae-5a34-866b-173d2cf1cf14" source="#dd965540-b8ff-538f-990d-b4251f398ef9"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="c3c2e51a-4087-5186-a311-5958bcb197f7" name="上限速度" target="#f55864c0-568b-542f-a062-0d83396994fc" source="#9e55882a-6b46-5c2e-a75a-aaaf9cadf7a7"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="30ee6dbd-15e9-5049-8bc9-7fc6dbfd6def" name="現在の出力" target="#8b98c96e-b04e-528c-9e2d-d5ce67f25aff" source="#1039c5db-8dd1-542a-8756-5b912093e6e0"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="dc63e164-76b1-5d05-88b0-7c2dc8dd237c" name="出力（0〜100%）" target="#1f10ec80-e03c-5177-a0f1-3d19935ab452" source="#d28e85a5-5dcd-5c4e-9586-b21f308df1e3"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="98bcf50f-571d-5556-ae15-b420e6dca717" name="電力" target="#5a676eaf-9a85-5de2-9dea-35d16264730d" source="#6f61c200-d01e-543a-806d-aa2f0db9803b"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="d00e548b-64a4-5a0d-b3d4-73dcb9eed723" name="電池の電圧" target="#a66774ca-4cbf-5c1c-94f1-51adb7743e8d" source="#73da8df6-4136-5cbf-a822-208a461d6806"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="811e7066-2b8c-5383-b505-22d1f2e78e04" name="IMU の値" target="#c8bc0847-c49e-5302-b082-b4af480eb3b4" source="#6d44e3c4-01f9-53dc-ae4c-2e5cea54ae02"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="7baf36b5-b37b-55a8-9519-56dddc7e9c22" name="出力の値" target="#60a6e8f4-c939-5895-8383-48fb3dfbed64" source="#0f669d61-0cf1-586e-84bb-61f542828f52"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="84f1a1f9-8ca0-5d28-8b65-4693f8788dad" name="走行記録" target="#58509232-9367-55dd-a718-d4ac92a83993" source="#87e36862-f54e-584c-a101-be56d0a9fe39"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="156e8460-f250-5e92-9114-f9199840fede" name="車が押す力" target="#7890ec6f-9314-5769-8aca-184b6570f728" source="#5fbe54c6-fa02-5706-917c-f23581612e95"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="cd4c962b-563a-5217-a5a1-c4902c402138" name="車の動き" target="#6e617fc8-9691-5b95-afa7-8a8fac64433f" source="#2b64857f-75c2-5473-9b29-f67142de5860"/>
+        </ownedLogicalFunctions>
+      </ownedFunctionPkg>
+      <ownedAbstractCapabilityPkg xsi:type="org.polarsys.capella.core.data.la:CapabilityRealizationPkg" id="667ef201-88eb-5816-9634-f4952f0177de" name="Capabilities"/>
+      <ownedInterfacePkg xsi:type="org.polarsys.capella.core.data.cs:InterfacePkg" id="cb53c255-e42d-5c4c-9a31-a1a29ecb5d16" name="Interfaces"/>
+      <ownedDataPkg xsi:type="org.polarsys.capella.core.data.information:DataPkg" id="1917c893-312c-5984-b8ea-b7b4b61e7667" name="Data"/>
+      <ownedLogicalComponentPkg xsi:type="org.polarsys.capella.core.data.la:LogicalComponentPkg" id="c96d0fa5-cd9b-5e1c-a8b1-9617753aea4e" name="Structure">
+        <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="57dc50c0-a747-58f1-baba-a387f2762868" name="ミニ四駆AI">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="98c6de43-58f6-52ba-bdae-f4a6e667894a" targetElement="#c394817a-cc37-5974-884a-606828134a3f" sourceElement="#57dc50c0-a747-58f1-baba-a387f2762868"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="931a58ed-61af-5d0e-b722-dc99bac6eeb6" name="計測">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="074a2455-a9cf-56c4-8716-5906bca74c6e" targetElement="#8b922c60-da23-5c74-bbec-1e8e41d01b21" sourceElement="#931a58ed-61af-5d0e-b722-dc99bac6eeb6"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="d7ee5e7e-9632-5957-810b-c7b2599109a4" targetElement="#44f9b03a-236b-5ce9-864e-d4988343c151" sourceElement="#931a58ed-61af-5d0e-b722-dc99bac6eeb6"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="00d8fe5e-a9c0-5edb-bacf-9497041b1827" name="CP 曲がる速さ / 静止時の電圧" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="5cc6f32a-7fed-5144-ad8e-8b3d69cde5d7" targetElement="#b5211aec-3ff6-5bcb-ad78-baa914f3d55c" sourceElement="#00d8fe5e-a9c0-5edb-bacf-9497041b1827"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="5283cb27-8ad3-5e0f-9742-8585e59ead28" targetElement="#fe2cb437-e1b5-5be1-89a8-6f0c116f0202" sourceElement="#00d8fe5e-a9c0-5edb-bacf-9497041b1827"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="d736bbc0-dcce-5c29-9b05-8e0575d1fad1" name="CP 車の向き / 機首上げの速さ" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="8e8655cc-c474-564a-afec-f55a99fae31d" targetElement="#f6b97a57-4b47-544a-b335-cc1ce4e584a2" sourceElement="#d736bbc0-dcce-5c29-9b05-8e0575d1fad1"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="2cbd2d74-93b4-5845-9ece-c9f83a88512a" targetElement="#2dc0878f-21ba-5b35-86d7-f18ebd7a22f3" sourceElement="#d736bbc0-dcce-5c29-9b05-8e0575d1fad1"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="bc10faba-304d-5e4b-8b1b-54bf23b1ae97" name="CP 静止時の電圧" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="3c59376f-c8e9-527a-943b-819518442950" targetElement="#9e2ada01-91b0-5fd6-bd3e-a1b91a2529cc" sourceElement="#bc10faba-304d-5e4b-8b1b-54bf23b1ae97"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="456ab059-9005-5d48-b777-727763e1e289" name="CP 電池の電圧" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="17383b07-84bb-5f64-81a6-68fa96db2618" targetElement="#a66774ca-4cbf-5c1c-94f1-51adb7743e8d" sourceElement="#456ab059-9005-5d48-b777-727763e1e289"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="4dfe2ef8-537f-5c76-ac50-e12db6dbb994" name="CP IMU の値" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="6c9fcb21-2022-5f76-b408-b2597a3001f7" targetElement="#6d44e3c4-01f9-53dc-ae4c-2e5cea54ae02" sourceElement="#4dfe2ef8-537f-5c76-ac50-e12db6dbb994"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="f17feb09-b9f7-51ac-bfc6-6aa17342b960" name="CP 車の動き" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="019f3f13-7a79-5385-8989-f5fe67a8820c" targetElement="#6e617fc8-9691-5b95-afa7-8a8fac64433f" sourceElement="#f17feb09-b9f7-51ac-bfc6-6aa17342b960"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="2f9a5fb7-fc9d-5eb8-980c-266af14f623c" name="計測" abstractType="#931a58ed-61af-5d0e-b722-dc99bac6eeb6"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="80ade658-644f-5481-82ff-cb05664bb76e" name="速度推定">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="d6ec5d20-9f50-5dfc-b7e7-603f8e32445a" targetElement="#fb059231-2132-58ff-8251-f9790c35bfc4" sourceElement="#80ade658-644f-5481-82ff-cb05664bb76e"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="fcc06dc3-230f-5b26-afee-44d7bca96903" name="CP 曲がる速さ / 静止時の電圧" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="c6147aa7-34f4-5367-b135-4e3a1e776857" targetElement="#909bb484-6d87-528a-a580-b432c4bed73c" sourceElement="#fcc06dc3-230f-5b26-afee-44d7bca96903"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="24b1b720-6ba4-51e3-9c49-45a03e647471" targetElement="#5bb199bd-9f34-5998-b3a5-b0e840fbecfc" sourceElement="#fcc06dc3-230f-5b26-afee-44d7bca96903"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="87da545f-739b-59d7-b148-8c28f3f209b7" name="CP 推定速度" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="6d86fe54-ba11-580d-9f41-981a2ef7bd18" targetElement="#dd965540-b8ff-538f-990d-b4251f398ef9" sourceElement="#87da545f-739b-59d7-b148-8c28f3f209b7"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="a999a70f-8b67-51d7-9929-08d990d0510a" name="CP 現在の出力" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="902b6fdc-e08d-5eba-b311-88688dc9b4e7" targetElement="#8b98c96e-b04e-528c-9e2d-d5ce67f25aff" sourceElement="#a999a70f-8b67-51d7-9929-08d990d0510a"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="97160198-31c2-5064-8cd3-786d41f1866f" name="速度推定" abstractType="#80ade658-644f-5481-82ff-cb05664bb76e"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="2b53caaf-ae73-5a01-819c-9e3b24e51bc3" name="上限の判断">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="627545d7-b8c7-5e2e-b70e-c040dbb190e0" targetElement="#05ca7913-3c11-5878-b239-da088fb1e61a" sourceElement="#2b53caaf-ae73-5a01-819c-9e3b24e51bc3"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="f8b7007a-a3da-5d0f-bcdb-4ce301c0e9e3" targetElement="#6dc5f880-5e56-516d-b69e-6ba786a84e85" sourceElement="#2b53caaf-ae73-5a01-819c-9e3b24e51bc3"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="3e690410-ddc4-5c86-b3fa-2bb326a24fa4" name="CP 上限の設定" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="5fcceecb-24d7-591c-95b4-0e9e576bd964" targetElement="#d2b6e63e-eb4b-5b05-8631-b6af38860664" sourceElement="#3e690410-ddc4-5c86-b3fa-2bb326a24fa4"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="178f44a1-d159-589e-a443-61781b1bbf08" name="CP 車の向き / 機首上げの速さ" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="6f6d1a7c-d14e-5092-b789-df2844e6e638" targetElement="#0e08970e-d280-54ec-8350-e3df97ef740c" sourceElement="#178f44a1-d159-589e-a443-61781b1bbf08"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="ea6e9fde-155b-5254-9a92-0cd9dd37cab2" targetElement="#c6a7f980-467e-57b0-a378-e57b3412e4e7" sourceElement="#178f44a1-d159-589e-a443-61781b1bbf08"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="4a451e96-5061-5daa-86d5-4e28527c69ee" name="CP 登り口ブレーキの指示 / 上限速度" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="3fd35d9e-aa25-5836-bbca-a3d34640b897" targetElement="#c3f49dd4-d8b2-55e3-9640-c1ad450b5fac" sourceElement="#4a451e96-5061-5daa-86d5-4e28527c69ee"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="a4e9e442-fcf9-511f-8640-b93571f17430" targetElement="#9e55882a-6b46-5c2e-a75a-aaaf9cadf7a7" sourceElement="#4a451e96-5061-5daa-86d5-4e28527c69ee"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="d468a722-b735-5e0e-ba54-8774c1e6fea7" name="上限の判断" abstractType="#2b53caaf-ae73-5a01-819c-9e3b24e51bc3"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="637c8ea5-d9c8-56ea-9527-14359f8103fd" name="出力の制御">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="98498183-e92a-55d2-9f32-d2e82bd3736e" targetElement="#2b1b2adf-0476-50d4-a90c-263dc92643dc" sourceElement="#637c8ea5-d9c8-56ea-9527-14359f8103fd"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="b2c35c26-0d1c-52ac-9768-3ccdb2fd2fde" name="CP 登り口ブレーキの指示 / 上限速度" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="767b3aca-7241-5dfe-bfc7-d9031e7eb4f5" targetElement="#8d996464-a576-5fac-9063-a32f7077c6bf" sourceElement="#b2c35c26-0d1c-52ac-9768-3ccdb2fd2fde"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="37e57442-2e1e-5f4f-8d9a-1dc1b1defad5" targetElement="#f55864c0-568b-542f-a062-0d83396994fc" sourceElement="#b2c35c26-0d1c-52ac-9768-3ccdb2fd2fde"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="3d855e55-f9ca-59a7-bf4f-53632f520c9a" name="CP 静止時の電圧" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="25f3da8b-9205-5208-ad6c-6338bf7761a8" targetElement="#8b95048d-80c7-5907-ab76-9eeeb03cb4e0" sourceElement="#3d855e55-f9ca-59a7-bf4f-53632f520c9a"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="dcbadc32-87ae-57f2-aa3b-25df136f2e93" name="CP 推定速度" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="f83c7cc3-fca4-5c67-ab9a-8f2852c97f8b" targetElement="#74dca0fd-c5ae-5a34-866b-173d2cf1cf14" sourceElement="#dcbadc32-87ae-57f2-aa3b-25df136f2e93"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="7be7d989-7de3-5f85-99a4-fddd9adda9e7" name="CP 現在の出力" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="cd4ec2fc-ea6e-5af4-9c05-b5c75205f3e9" targetElement="#1039c5db-8dd1-542a-8756-5b912093e6e0" sourceElement="#7be7d989-7de3-5f85-99a4-fddd9adda9e7"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="6dae7a93-7bde-5bb7-94a1-ffe673c52f2e" name="CP 出力（0〜100%）" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="76ba7c7f-7da5-55c7-9ebd-3939def5183c" targetElement="#d28e85a5-5dcd-5c4e-9586-b21f308df1e3" sourceElement="#6dae7a93-7bde-5bb7-94a1-ffe673c52f2e"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="68870651-7ff5-5fde-ab62-5fb798e4da32" name="CP 出力の値" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="36dffd14-3b9e-5b40-a5a3-babc81dad4b4" targetElement="#0f669d61-0cf1-586e-84bb-61f542828f52" sourceElement="#68870651-7ff5-5fde-ab62-5fb798e4da32"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="ef1969c2-7b12-5529-821e-3ea302d6ffbb" name="出力の制御" abstractType="#637c8ea5-d9c8-56ea-9527-14359f8103fd"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="a90dccbd-d8a1-5f27-b19f-32237eb9a210" name="駆動">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="fc10f328-427e-5240-830a-842ec3f3caba" targetElement="#051a24a9-5482-56f7-b323-0d3cbe087337" sourceElement="#a90dccbd-d8a1-5f27-b19f-32237eb9a210"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="74e96f28-b98d-5dc0-a827-5079bdb70589" name="CP 出力（0〜100%）" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="83b2074c-a494-579c-9f2e-3ee0ccee5b0b" targetElement="#1f10ec80-e03c-5177-a0f1-3d19935ab452" sourceElement="#74e96f28-b98d-5dc0-a827-5079bdb70589"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="84cff227-eb29-5548-b282-7af7fbef902d" name="CP 電力" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="ca874746-d2c9-55a9-a03a-78f7b72f4ece" targetElement="#5a676eaf-9a85-5de2-9dea-35d16264730d" sourceElement="#84cff227-eb29-5548-b282-7af7fbef902d"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="8698fa22-55d7-5fc3-aa7c-85be90961911" name="CP 車が押す力" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="63c0ac24-6b80-525f-906b-f88935459fdb" targetElement="#5fbe54c6-fa02-5706-917c-f23581612e95" sourceElement="#8698fa22-55d7-5fc3-aa7c-85be90961911"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="0ad38f36-8002-59a1-9df1-9918b1c9684f" name="駆動" abstractType="#a90dccbd-d8a1-5f27-b19f-32237eb9a210"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="8546c4c6-6760-5aea-9ffe-51589e47b1ba" name="電源">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="7d8c06fc-56d3-5eb9-81bc-4d8dbf7cd594" targetElement="#a00acabc-7dc8-506a-88a3-24d92f4a3963" sourceElement="#8546c4c6-6760-5aea-9ffe-51589e47b1ba"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="69883f37-2aa6-5921-8220-ed190eb0af8e" name="CP 電力" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="fe0a3165-67de-5f32-8e64-7aed0b5d1bd0" targetElement="#6f61c200-d01e-543a-806d-aa2f0db9803b" sourceElement="#69883f37-2aa6-5921-8220-ed190eb0af8e"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="d4a8269b-bb44-5258-870d-fdef1c07ea45" name="CP 電池の電圧" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="2bd45a45-00c1-5b07-bf23-d5c7468e20f5" targetElement="#73da8df6-4136-5cbf-a822-208a461d6806" sourceElement="#d4a8269b-bb44-5258-870d-fdef1c07ea45"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="4fd79a5e-1ac5-56b6-a0b8-d6bb7c3288bd" name="電源" abstractType="#8546c4c6-6760-5aea-9ffe-51589e47b1ba"/>
+          <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="6b63c42f-1292-5bf3-a8c2-fd87722d31ee" name="通信と記録">
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="20e8368b-45a6-51e6-8952-acaedcb66c0f" targetElement="#7ab93b2a-fa5c-55d3-9ca4-ff2a151db420" sourceElement="#6b63c42f-1292-5bf3-a8c2-fd87722d31ee"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="cb62adf2-3dc6-53d0-b696-87d5bf137ceb" targetElement="#686def2c-28ef-5941-913f-1347eb49d5a8" sourceElement="#6b63c42f-1292-5bf3-a8c2-fd87722d31ee"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="2dc985e2-b838-561f-8789-f204b1636d05" name="CP 設定と走行の指示" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="00fbb809-be37-55de-af09-369ae7a16f83" targetElement="#265d94ae-e580-592d-9702-61c8926e4c31" sourceElement="#2dc985e2-b838-561f-8789-f204b1636d05"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="7a726783-3e5e-5317-a755-01531342441f" name="CP 上限の設定" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9319f10c-4fac-5c8d-a6a3-a609d8f21b3d" targetElement="#c2680766-44f9-5f22-b3ae-c2a5b9bfedf7" sourceElement="#7a726783-3e5e-5317-a755-01531342441f"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="21c2d1ab-5d06-5274-ba43-fdd3aab941d0" name="CP IMU の値" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="33f4cdb9-f8a0-5c15-bb41-06a5e0cb3107" targetElement="#c8bc0847-c49e-5302-b082-b4af480eb3b4" sourceElement="#21c2d1ab-5d06-5274-ba43-fdd3aab941d0"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="6d991257-3598-5dd0-9859-86a44be47195" name="CP 出力の値" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="f618ad5f-11bc-5203-bf90-0de10f13d827" targetElement="#60a6e8f4-c939-5895-8383-48fb3dfbed64" sourceElement="#6d991257-3598-5dd0-9859-86a44be47195"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="a59feb36-71f0-580d-ae31-acef23117e90" name="CP 走行記録" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="e14af834-e0fa-5406-a900-bd503b1a51cd" targetElement="#87e36862-f54e-584c-a101-be56d0a9fe39" sourceElement="#a59feb36-71f0-580d-ae31-acef23117e90"/>
+            </ownedFeatures>
+          </ownedLogicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="eb3dfbec-d3b1-5d6a-a85e-2803c30a54e1" name="通信と記録" abstractType="#6b63c42f-1292-5bf3-a8c2-fd87722d31ee"/>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="d5291f3f-1e95-5662-87eb-932206c94b05" name="上限の設定" source="#7a726783-3e5e-5317-a755-01531342441f" target="#3e690410-ddc4-5c86-b3fa-2bb326a24fa4" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="b558a805-45e0-554e-bc7b-3c10bea69379" targetElement="#88dd199b-f31c-55bb-ab16-683b3a722627" sourceElement="#d5291f3f-1e95-5662-87eb-932206c94b05"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="6818d0ac-ade1-536d-a424-349668e78203" name="曲がる速さ / 静止時の電圧" source="#00d8fe5e-a9c0-5edb-bacf-9497041b1827" target="#fcc06dc3-230f-5b26-afee-44d7bca96903" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="d889c9e6-1147-567d-9039-e8c437cbc6f0" targetElement="#9762a8f9-cf63-5baa-b4b9-a3253bd05446" sourceElement="#6818d0ac-ade1-536d-a424-349668e78203"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="4779b47b-cf10-564b-900b-fa61ad1b093c" targetElement="#9f736938-ac3f-59c4-aa87-2ba202c23454" sourceElement="#6818d0ac-ade1-536d-a424-349668e78203"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="edbfb6f7-6034-535b-baeb-fecd2d95e59a" name="車の向き / 機首上げの速さ" source="#d736bbc0-dcce-5c29-9b05-8e0575d1fad1" target="#178f44a1-d159-589e-a443-61781b1bbf08" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="c7efc7be-fcd4-5faf-9402-1bd1624af533" targetElement="#27837a72-86fc-5acc-b3c2-b06a87002f16" sourceElement="#edbfb6f7-6034-535b-baeb-fecd2d95e59a"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="1823a801-a85e-5a2d-8b71-d57092caf11e" targetElement="#0bd7ed0a-4199-5259-844c-64223ddc215c" sourceElement="#edbfb6f7-6034-535b-baeb-fecd2d95e59a"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="83ace5c5-dbac-504a-8b7b-8d2793a6e5aa" name="登り口ブレーキの指示 / 上限速度" source="#4a451e96-5061-5daa-86d5-4e28527c69ee" target="#b2c35c26-0d1c-52ac-9768-3ccdb2fd2fde" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="e0edcb42-e6eb-5ade-b103-897a3016661d" targetElement="#c3a76c7e-c4a4-552b-bd36-8ea1f8541b8d" sourceElement="#83ace5c5-dbac-504a-8b7b-8d2793a6e5aa"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="04a0dd2d-66a0-5f07-85ce-343867a3d832" targetElement="#c3c2e51a-4087-5186-a311-5958bcb197f7" sourceElement="#83ace5c5-dbac-504a-8b7b-8d2793a6e5aa"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="9536f228-49cf-5064-bb2d-0476da866f74" name="静止時の電圧" source="#bc10faba-304d-5e4b-8b1b-54bf23b1ae97" target="#3d855e55-f9ca-59a7-bf4f-53632f520c9a" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="d3b8cdfa-39f5-528c-aa9f-17d536cf94d3" targetElement="#28f7a893-148c-5f84-a923-1ea690f381bd" sourceElement="#9536f228-49cf-5064-bb2d-0476da866f74"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="a277f10b-4226-5fc4-aeb0-0979930648c8" name="推定速度" source="#87da545f-739b-59d7-b148-8c28f3f209b7" target="#dcbadc32-87ae-57f2-aa3b-25df136f2e93" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="7c8a8c82-0f73-5f1b-a793-2238c6b7195d" targetElement="#94ba5d6e-9a83-5d78-90e8-3a293b03a4d6" sourceElement="#a277f10b-4226-5fc4-aeb0-0979930648c8"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="2263d6b0-959c-58b7-84b8-acd5765a48ac" name="現在の出力" source="#7be7d989-7de3-5f85-99a4-fddd9adda9e7" target="#a999a70f-8b67-51d7-9929-08d990d0510a" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="2af20b17-8422-5941-ac9b-9e62b927a5d3" targetElement="#30ee6dbd-15e9-5049-8bc9-7fc6dbfd6def" sourceElement="#2263d6b0-959c-58b7-84b8-acd5765a48ac"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="b7d2d722-41d9-5e25-ba5f-41fe2e5d9aa1" name="出力（0〜100%）" source="#6dae7a93-7bde-5bb7-94a1-ffe673c52f2e" target="#74e96f28-b98d-5dc0-a827-5079bdb70589" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="89197e87-3738-5a10-ba73-397f989c2258" targetElement="#dc63e164-76b1-5d05-88b0-7c2dc8dd237c" sourceElement="#b7d2d722-41d9-5e25-ba5f-41fe2e5d9aa1"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="dd6e7ea0-4636-57e5-899b-80a69610b529" name="電力" source="#69883f37-2aa6-5921-8220-ed190eb0af8e" target="#84cff227-eb29-5548-b282-7af7fbef902d" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="d519bce4-2a65-5306-91b8-3b99276c2bdb" targetElement="#98bcf50f-571d-5556-ae15-b420e6dca717" sourceElement="#dd6e7ea0-4636-57e5-899b-80a69610b529"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="29d3227e-3bc0-5cb0-914a-2db9e812c123" name="電池の電圧" source="#d4a8269b-bb44-5258-870d-fdef1c07ea45" target="#456ab059-9005-5d48-b777-727763e1e289" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="75dc77a0-2ef4-58e4-b5a9-4bf067dc0aa0" targetElement="#d00e548b-64a4-5a0d-b3d4-73dcb9eed723" sourceElement="#29d3227e-3bc0-5cb0-914a-2db9e812c123"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="f5268f67-bae7-54cc-aab6-1dae66a38555" name="IMU の値" source="#4dfe2ef8-537f-5c76-ac50-e12db6dbb994" target="#21c2d1ab-5d06-5274-ba43-fdd3aab941d0" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="27b32508-7281-53a3-865c-0ee36df229f0" targetElement="#811e7066-2b8c-5383-b505-22d1f2e78e04" sourceElement="#f5268f67-bae7-54cc-aab6-1dae66a38555"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="09363d45-9938-5e9b-b862-ea3894a2b0fc" name="出力の値" source="#68870651-7ff5-5fde-ab62-5fb798e4da32" target="#6d991257-3598-5dd0-9859-86a44be47195" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="0ea4d612-7b64-57a1-adb2-a04043c824e6" targetElement="#7baf36b5-b37b-55a8-9519-56dddc7e9c22" sourceElement="#09363d45-9938-5e9b-b862-ea3894a2b0fc"/>
+          </ownedComponentExchanges>
+        </ownedLogicalComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="52b62e7b-edfa-55c2-aff3-dd290eeb44e8" name="ミニ四駆AI" abstractType="#57dc50c0-a747-58f1-baba-a387f2762868"/>
+        <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="47aa2dea-f752-504c-93e1-d3435d0222cd" name="走らせる人（PC）" actor="true" human="true">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="d62363d6-4df5-5474-bb5e-239d71665299" targetElement="#c8096132-76a6-5bae-9854-2f4229157d2e" sourceElement="#47aa2dea-f752-504c-93e1-d3435d0222cd"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="26b5d617-006c-5912-b9c0-54dc919d7a9d" targetElement="#38215ced-8248-5e6b-ab4f-8b4b540c0fcd" sourceElement="#47aa2dea-f752-504c-93e1-d3435d0222cd"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="1ea74257-600a-5d87-9bf5-773ce88d0370" targetElement="#653b0014-697c-54d2-8ef0-ac037b707131" sourceElement="#47aa2dea-f752-504c-93e1-d3435d0222cd"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="308795b3-73fe-5a44-b537-58839766a255" name="CP 設定と走行の指示" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="2d0cb3d9-dc93-5fef-a3ad-e54f0e710681" targetElement="#b4c27d70-a12f-509e-ba97-741359429b09" sourceElement="#308795b3-73fe-5a44-b537-58839766a255"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="d9a54144-dfab-5c7a-aecb-5d423dc3e5a4" name="CP 走行記録" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9840aebc-b650-5c87-b356-4e0447226de1" targetElement="#58509232-9367-55dd-a718-d4ac92a83993" sourceElement="#d9a54144-dfab-5c7a-aecb-5d423dc3e5a4"/>
+          </ownedFeatures>
+        </ownedLogicalComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="4b801842-501e-5505-ae7f-5c225d8c7473" name="走らせる人（PC）" abstractType="#47aa2dea-f752-504c-93e1-d3435d0222cd"/>
+        <ownedLogicalComponents xsi:type="org.polarsys.capella.core.data.la:LogicalComponent" id="91c0337a-799b-5992-a0c1-ccc48e90b7b4" name="コース" actor="true">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="f2c80b8d-693f-546c-92e3-b960ce67bbb6" targetElement="#d4c86f53-8b0b-5de5-a0f6-e104aea393a7" sourceElement="#91c0337a-799b-5992-a0c1-ccc48e90b7b4"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="44b810a4-8513-5358-8b94-eaaf22804d49" targetElement="#756f9d10-038e-5134-a627-4a4ecf4355e6" sourceElement="#91c0337a-799b-5992-a0c1-ccc48e90b7b4"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="a8fec9ae-c1af-560d-ab67-892aeed0189f" name="CP 車が押す力" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="593da020-816e-5ca0-94fc-97fb4f032e35" targetElement="#7890ec6f-9314-5769-8aca-184b6570f728" sourceElement="#a8fec9ae-c1af-560d-ab67-892aeed0189f"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="6f30e45f-b3da-543e-b72a-512d45c44ceb" name="CP 車の動き" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="73a34913-7ae7-5ae7-a936-5f3e51bc7f57" targetElement="#2b64857f-75c2-5473-9b29-f67142de5860" sourceElement="#6f30e45f-b3da-543e-b72a-512d45c44ceb"/>
+          </ownedFeatures>
+        </ownedLogicalComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="bef80c9d-128f-5f8b-aa71-abd912fb21d4" name="コース" abstractType="#91c0337a-799b-5992-a0c1-ccc48e90b7b4"/>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="355283e0-d376-5f66-bcb6-b98fd7c7122a" name="設定と走行の指示" source="#308795b3-73fe-5a44-b537-58839766a255" target="#2dc985e2-b838-561f-8789-f204b1636d05" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="349cc4c8-1915-555d-b2d5-45ebbf98a4be" targetElement="#e7667328-dec5-5ad6-9a31-ee95296c3fe3" sourceElement="#355283e0-d376-5f66-bcb6-b98fd7c7122a"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="2cd171ef-433a-5744-9e22-594efa894741" name="走行記録" source="#a59feb36-71f0-580d-ae31-acef23117e90" target="#d9a54144-dfab-5c7a-aecb-5d423dc3e5a4" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="d5d04354-3ae1-542b-a5af-e1410a5e09c8" targetElement="#84f1a1f9-8ca0-5d28-8b65-4693f8788dad" sourceElement="#2cd171ef-433a-5744-9e22-594efa894741"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="5a57520f-42f4-55bd-81cc-a0e415ffef7b" name="車が押す力" source="#8698fa22-55d7-5fc3-aa7c-85be90961911" target="#a8fec9ae-c1af-560d-ab67-892aeed0189f" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="3d02e4ca-0063-5f01-8f4e-90a09a5cc4d0" targetElement="#156e8460-f250-5e92-9114-f9199840fede" sourceElement="#5a57520f-42f4-55bd-81cc-a0e415ffef7b"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="d26400ba-8884-5401-a788-bdc356f66199" name="車の動き" source="#6f30e45f-b3da-543e-b72a-512d45c44ceb" target="#f17feb09-b9f7-51ac-bfc6-6aa17342b960" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="83066f46-230c-5894-8293-64789a3bd618" targetElement="#cd4c962b-563a-5217-a5a1-c4902c402138" sourceElement="#d26400ba-8884-5401-a788-bdc356f66199"/>
+        </ownedComponentExchanges>
+      </ownedLogicalComponentPkg>
+      <ownedSystemAnalysisRealizations xsi:type="org.polarsys.capella.core.data.la:SystemAnalysisRealization" id="621dfc4e-dacb-5dc4-bfb0-bdb7e9e62400" targetElement="#994e0fd3-4a98-5f3c-acb2-3b467e84f444" sourceElement="#8a9c2f31-60a2-56ce-ae34-52a87ac53657"/>
+    </ownedArchitectures>
+    <ownedArchitectures xsi:type="org.polarsys.capella.core.data.pa:PhysicalArchitecture" id="add34d90-aac4-5b5f-bec7-bca49ffa30c7" name="Physical Architecture">
+      <ownedFunctionPkg xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunctionPkg" id="8cea52a0-55bb-533a-938a-4cc43c368636" name="Physical Functions">
+        <ownedPhysicalFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="5511398b-c9fb-5955-b5dd-06ba26683169" name="Root Physical Function">
+          <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="332772f3-a1a8-5450-bcdb-5f2f39970a46" targetElement="#042ac2f5-4030-54aa-b739-20a93290bb32" sourceElement="#5511398b-c9fb-5955-b5dd-06ba26683169"/>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="b2a8b195-591e-5f44-92c5-41a3f73f5309" name="設定と走行の指示を送る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="25e2d58d-c91f-5d87-8910-64db9152cfd3" targetElement="#38215ced-8248-5e6b-ab4f-8b4b540c0fcd" sourceElement="#b2a8b195-591e-5f44-92c5-41a3f73f5309"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="a605b18a-ef0c-5be8-8df9-ba0189f70d3d" name="設定と走行の指示 → BLE で設定を受け取る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="01c3e150-6c80-59e4-9f9b-d610bb6f4bd2" name="走行記録を解析する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="dd7edd4e-5d57-5116-8ffe-45b137e88389" targetElement="#653b0014-697c-54d2-8ef0-ac037b707131" sourceElement="#01c3e150-6c80-59e4-9f9b-d610bb6f4bd2"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="d9f2062c-c412-5d7c-9a0e-814bff4c9b95" name="走行記録 ← 記録して BLE で送る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="8198bed5-8103-5f9d-953b-f0a4ee331836" name="路面と壁で車を支える">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="62e91acc-d2ee-5a79-b6ce-9912efcbf712" targetElement="#756f9d10-038e-5134-a627-4a4ecf4355e6" sourceElement="#8198bed5-8103-5f9d-953b-f0a4ee331836"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="2304675e-e51c-5f45-bb69-5e98e24b420e" name="車が押す力 ← 車輪を回して進む"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="87033163-47ac-594f-a52e-d5341adab65a" name="車の動き → IMU で車の回転を測る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="88d08077-ce39-5c84-a223-ffad631f0261" name="IMU で車の回転を測る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="cd8e0419-c6ab-5965-9196-af15e7340326" targetElement="#8b922c60-da23-5c74-bbec-1e8e41d01b21" sourceElement="#88d08077-ce39-5c84-a223-ffad631f0261"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="d6377aa8-8cab-51ab-9dee-4eee5029a2a1" name="曲がる速さ → 速度を推定する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="dadcbcdc-0e51-5fda-ad6b-f8e9b19ac38c" name="車の向き → 場所ごとの上限を決める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="d111bb58-116c-5112-9361-74c31d387a84" name="機首上げの速さ → 登り口を検出する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="c94eee84-e49b-5b60-b5e2-33f9882d61bd" name="IMU の値 → 記録して BLE で送る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="528b0489-ec93-566c-977c-00ad34c33da1" name="車の動き ← 路面と壁で車を支える"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="b97179da-afc6-5937-a009-dd051dae947a" name="電池の電圧を読み取る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="aa1c1a39-a1f7-556b-b11b-59a9b03161f3" targetElement="#44f9b03a-236b-5ce9-864e-d4988343c151" sourceElement="#b97179da-afc6-5937-a009-dd051dae947a"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="35f22d02-3a88-518d-acb9-86b60817c477" name="静止時の電圧 → 速度を推定する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="3272e860-94ae-5a41-b29a-3b7fcc98ceb0" name="静止時の電圧 → モーターの出力を計算する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="a2fe7d45-1b19-58b7-9828-649e47887935" name="電池の電圧 ← 電力を供給する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="6d37274a-c945-5d3c-81aa-7ee63284667a" name="速度を推定する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="47b237f9-116f-5f07-b0d8-e04e1a327970" targetElement="#fb059231-2132-58ff-8251-f9790c35bfc4" sourceElement="#6d37274a-c945-5d3c-81aa-7ee63284667a"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="098c75df-3a3f-508a-9395-e957f6c1da9b" name="曲がる速さ ← IMU で車の回転を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="692a3040-fe31-5443-9b28-f8654cd6bcde" name="静止時の電圧 ← 電池の電圧を読み取る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="d859ed03-7a75-5f4f-9ad5-ea6215e32d76" name="推定速度 → モーターの出力を計算する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="b36a36d5-ba8b-5cb0-b6f5-0e7131cbe326" name="現在の出力 ← モーターの出力を計算する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="59dec060-18f9-5e91-ab09-144b31160a24" name="登り口を検出する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="d8625b35-b787-55c7-ad14-174bf925c7fb" targetElement="#05ca7913-3c11-5878-b239-da088fb1e61a" sourceElement="#59dec060-18f9-5e91-ab09-144b31160a24"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="45e08033-2324-53a7-9023-aecc89aace55" name="機首上げの速さ ← IMU で車の回転を測る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="6a630430-b165-562d-8402-465e959cfcb5" name="登り口の位置 → 場所ごとの上限を決める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="9440fc9c-0d96-5120-a90b-abe18dbfdddd" name="登り口ブレーキの指示 → モーターの出力を計算する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="75c00e43-fbe8-5133-bb46-21e641a37291" name="場所ごとの上限を決める">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="f7f93aca-b697-5db4-adad-ffcf38915b1a" targetElement="#6dc5f880-5e56-516d-b69e-6ba786a84e85" sourceElement="#75c00e43-fbe8-5133-bb46-21e641a37291"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="3c5ac303-663b-587e-a190-e228ae158374" name="上限の設定 ← BLE で設定を受け取る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="06701148-f82a-51bb-90c5-9cfddb387bde" name="車の向き ← IMU で車の回転を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="a4a879bb-d624-5e17-b18c-885ffdd844f9" name="登り口の位置 ← 登り口を検出する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="b322a6aa-edf7-534c-bd7e-6d5e204a0b6f" name="上限速度 → モーターの出力を計算する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="2186ff92-c144-5188-b7c7-30b77e2dbe30" name="モーターの出力を計算する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="98252259-7c41-5cc4-b51b-df59d7a9003a" targetElement="#2b1b2adf-0476-50d4-a90c-263dc92643dc" sourceElement="#2186ff92-c144-5188-b7c7-30b77e2dbe30"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="fe8d9a2d-b1cf-52a7-811b-5520ec4742d2" name="登り口ブレーキの指示 ← 登り口を検出する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="5f5ac0dc-ceda-57d4-8ca4-5125363363ff" name="静止時の電圧 ← 電池の電圧を読み取る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="f336b3c7-9435-514b-aac8-fc53d8198f70" name="推定速度 ← 速度を推定する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="86208655-8377-5e90-ae47-79f0e96da3c0" name="上限速度 ← 場所ごとの上限を決める"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="c1e005b9-7491-5645-85ee-c3ec711ec5f0" name="現在の出力 → 速度を推定する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="986ea83c-8a46-5838-99b9-a8de9bc81af7" name="PWM（0〜100%） → モーターに電流を流す"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="6169e7ae-47cc-58af-8218-75c515459b54" name="出力の値 → 記録して BLE で送る"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="63e32fa6-5f42-5600-aacd-e747b31ea9cc" name="BLE で設定を受け取る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="9a6ba6cf-d865-501e-9926-4509edef051e" targetElement="#7ab93b2a-fa5c-55d3-9ca4-ff2a151db420" sourceElement="#63e32fa6-5f42-5600-aacd-e747b31ea9cc"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="b0e509ba-3022-5346-8d07-9b8f25889dd8" name="設定と走行の指示 ← 設定と走行の指示を送る"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="3c9af3bb-52ed-5ceb-a9ac-82e4de1e1895" name="上限の設定 → 場所ごとの上限を決める"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="934cb5b9-7861-5655-8f3d-34c248d6e3fe" name="記録して BLE で送る">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="61e53743-ae0b-53a6-86a5-fe06d7af5b17" targetElement="#686def2c-28ef-5941-913f-1347eb49d5a8" sourceElement="#934cb5b9-7861-5655-8f3d-34c248d6e3fe"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="9d97a968-1943-5009-a4d7-82d90f5420cb" name="IMU の値 ← IMU で車の回転を測る"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="cde47591-19bf-5145-a4d3-b5b4944649a1" name="出力の値 ← モーターの出力を計算する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="0e7ff074-8f36-5c9f-8ba7-82b4d9d8dc62" name="走行記録 → 走行記録を解析する"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="5b33ffc5-2a60-551d-89a7-b870f50524da" name="モーターに電流を流す">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="2898d34d-04b0-5982-81dd-03cff72a712e" targetElement="#051a24a9-5482-56f7-b323-0d3cbe087337" sourceElement="#5b33ffc5-2a60-551d-89a7-b870f50524da"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="24e33322-173a-5703-b29c-cde69c2f3916" name="PWM（0〜100%） ← モーターの出力を計算する"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="ef683b09-a2f7-54e7-b133-57b56abd47a2" name="電力 ← 電力を供給する"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="8abd880b-341d-5a78-be40-134dee52f190" name="モーター電流 → 回転力を出す"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="375865c8-8657-5d9b-b745-8b7d729ceecf" name="回転力を出す">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="23d5f0ef-aaa8-5bad-a52f-602df88e0eff" targetElement="#051a24a9-5482-56f7-b323-0d3cbe087337" sourceElement="#375865c8-8657-5d9b-b745-8b7d729ceecf"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="bfec623b-64b4-5625-8b7b-0bcca697aad9" name="モーター電流 ← モーターに電流を流す"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="be2fb7d8-e99e-571f-a7d9-1116e55bc973" name="回転力 → 車輪を回して進む"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="f88d161f-d625-5c20-8af3-75dd0b26fbe2" name="車輪を回して進む">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="ee8e5abe-0c46-5e79-9c00-282e3e810560" targetElement="#051a24a9-5482-56f7-b323-0d3cbe087337" sourceElement="#f88d161f-d625-5c20-8af3-75dd0b26fbe2"/>
+            <inputs xsi:type="org.polarsys.capella.core.data.fa:FunctionInputPort" id="e9548f9e-fd2c-5c08-bd98-8353192dbb98" name="回転力 ← 回転力を出す"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="6a0fd9b8-ff6d-50f7-85e6-c4f57caa41af" name="車が押す力 → 路面と壁で車を支える"/>
+          </ownedFunctions>
+          <ownedFunctions xsi:type="org.polarsys.capella.core.data.pa:PhysicalFunction" id="5b77ca91-d8ca-5751-802a-26a065fbaae8" name="電力を供給する">
+            <ownedFunctionRealizations xsi:type="org.polarsys.capella.core.data.fa:FunctionRealization" id="b26a74e2-ab92-5866-81b2-35f23f2145eb" targetElement="#a00acabc-7dc8-506a-88a3-24d92f4a3963" sourceElement="#5b77ca91-d8ca-5751-802a-26a065fbaae8"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="8341102d-839c-544c-9fa9-130d3e9b56fd" name="電力 → モーターに電流を流す"/>
+            <outputs xsi:type="org.polarsys.capella.core.data.fa:FunctionOutputPort" id="6282226f-55af-5f20-989f-704d41e43ad7" name="電池の電圧 → 電池の電圧を読み取る"/>
+          </ownedFunctions>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="764cc3ed-9652-5ec4-98a2-41ddce34fd80" name="設定と走行の指示" target="#b0e509ba-3022-5346-8d07-9b8f25889dd8" source="#a605b18a-ef0c-5be8-8df9-ba0189f70d3d"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="9c7ebcf3-119c-506e-96fc-97f76e588dc3" name="上限の設定" target="#3c5ac303-663b-587e-a190-e228ae158374" source="#3c9af3bb-52ed-5ceb-a9ac-82e4de1e1895"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="e2482548-4759-5f87-871e-b8886a632b1c" name="曲がる速さ" target="#098c75df-3a3f-508a-9395-e957f6c1da9b" source="#d6377aa8-8cab-51ab-9dee-4eee5029a2a1"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="9e05d2ec-ff68-53b1-8388-3a5673633661" name="車の向き" target="#06701148-f82a-51bb-90c5-9cfddb387bde" source="#dadcbcdc-0e51-5fda-ad6b-f8e9b19ac38c"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="ebbabb06-cfee-59c4-bc59-b60f8e30f245" name="機首上げの速さ" target="#45e08033-2324-53a7-9023-aecc89aace55" source="#d111bb58-116c-5112-9361-74c31d387a84"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="f4931363-0b4d-53af-9a5b-a334bf2a45ca" name="登り口の位置" target="#a4a879bb-d624-5e17-b18c-885ffdd844f9" source="#6a630430-b165-562d-8402-465e959cfcb5"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="9cd21e79-f5ec-56a5-b57a-4ecec21495c3" name="登り口ブレーキの指示" target="#fe8d9a2d-b1cf-52a7-811b-5520ec4742d2" source="#9440fc9c-0d96-5120-a90b-abe18dbfdddd"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="cd94a2ed-88f4-5a09-a13e-4daa1d1bab46" name="静止時の電圧" target="#692a3040-fe31-5443-9b28-f8654cd6bcde" source="#35f22d02-3a88-518d-acb9-86b60817c477"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="866f511b-6fc6-5177-96c9-21ed968a62d6" name="静止時の電圧" target="#5f5ac0dc-ceda-57d4-8ca4-5125363363ff" source="#3272e860-94ae-5a41-b29a-3b7fcc98ceb0"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="c3553433-b89a-5e64-81f5-3b3f99638958" name="推定速度" target="#f336b3c7-9435-514b-aac8-fc53d8198f70" source="#d859ed03-7a75-5f4f-9ad5-ea6215e32d76"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="25cfa54e-e53b-510e-b55f-efec7e109544" name="上限速度" target="#86208655-8377-5e90-ae47-79f0e96da3c0" source="#b322a6aa-edf7-534c-bd7e-6d5e204a0b6f"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="8730d35d-ab5e-5309-b83b-5a12530417f5" name="現在の出力" target="#b36a36d5-ba8b-5cb0-b6f5-0e7131cbe326" source="#c1e005b9-7491-5645-85ee-c3ec711ec5f0"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="75f5b45e-75bb-53d8-bb1a-aad9517dfa89" name="PWM（0〜100%）" target="#24e33322-173a-5703-b29c-cde69c2f3916" source="#986ea83c-8a46-5838-99b9-a8de9bc81af7"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="da8f4c36-4802-583a-875a-14925b0eecd6" name="電力" target="#ef683b09-a2f7-54e7-b133-57b56abd47a2" source="#8341102d-839c-544c-9fa9-130d3e9b56fd"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="30d00eef-4e16-5905-99c1-1ec7acea3984" name="電池の電圧" target="#a2fe7d45-1b19-58b7-9828-649e47887935" source="#6282226f-55af-5f20-989f-704d41e43ad7"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="04d83b7a-c5f3-5218-b591-0ceefa2cd18b" name="モーター電流" target="#bfec623b-64b4-5625-8b7b-0bcca697aad9" source="#8abd880b-341d-5a78-be40-134dee52f190"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="75c2b46c-3b7f-54ed-92f2-e9a972ac59d9" name="回転力" target="#e9548f9e-fd2c-5c08-bd98-8353192dbb98" source="#be2fb7d8-e99e-571f-a7d9-1116e55bc973"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="f11a7bc6-54b3-5c86-b53a-21c82de37d8d" name="IMU の値" target="#9d97a968-1943-5009-a4d7-82d90f5420cb" source="#c94eee84-e49b-5b60-b5e2-33f9882d61bd"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="946ec471-534a-52fe-b664-7fd5f54e668d" name="出力の値" target="#cde47591-19bf-5145-a4d3-b5b4944649a1" source="#6169e7ae-47cc-58af-8218-75c515459b54"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="86a14a90-551a-5287-a181-5ef42d0a247d" name="走行記録" target="#d9f2062c-c412-5d7c-9a0e-814bff4c9b95" source="#0e7ff074-8f36-5c9f-8ba7-82b4d9d8dc62"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="2c4ab584-2c1a-5f2c-807f-8dfae7084bd1" name="車が押す力" target="#2304675e-e51c-5f45-bb69-5e98e24b420e" source="#6a0fd9b8-ff6d-50f7-85e6-c4f57caa41af"/>
+          <ownedFunctionalExchanges xsi:type="org.polarsys.capella.core.data.fa:FunctionalExchange" id="4459cdd6-039e-5c6e-b10b-64c88f2e4c43" name="車の動き" target="#528b0489-ec93-566c-977c-00ad34c33da1" source="#87033163-47ac-594f-a52e-d5341adab65a"/>
+        </ownedPhysicalFunctions>
+      </ownedFunctionPkg>
+      <ownedAbstractCapabilityPkg xsi:type="org.polarsys.capella.core.data.la:CapabilityRealizationPkg" id="7d6ac467-5391-5fd0-8db2-22f98484add0" name="Capabilities"/>
+      <ownedInterfacePkg xsi:type="org.polarsys.capella.core.data.cs:InterfacePkg" id="63cd1136-8cc2-5b62-85bf-5af5df520137" name="Interfaces"/>
+      <ownedDataPkg xsi:type="org.polarsys.capella.core.data.information:DataPkg" id="9502f84d-c231-5b44-9bb4-fc0edfd58bb5" name="Data"/>
+      <ownedPhysicalComponentPkg xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponentPkg" id="277c52af-0e18-5302-adcb-e48111cdae4f" name="Structure">
+        <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="3f76a460-36f0-5707-afc4-725141c7d0dc" name="ミニ四駆AI" appliedPropertyValues="#6bf1b851-a581-5565-806e-01b89a6b52f5 #aff87ad8-02d4-50e4-ae76-7f8c2107aaac #a90364ed-3e82-5eae-8bda-455d9f58eefc">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="de2cf8b3-138d-5c02-96f6-fa56ebb3772b" targetElement="#57dc50c0-a747-58f1-baba-a387f2762868" sourceElement="#3f76a460-36f0-5707-afc4-725141c7d0dc"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="1e253dda-789b-5529-8bb9-992db3bb0b12" name="XIAO MG24 Sense" nature="NODE">
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="631d8c0b-1874-5ffd-a31a-903d7a55b0c8" name="PP BLE"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="0cee9e8d-361f-51a2-912f-7c4bc55c772b" name="PP 制御信号と電圧の測定"/>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="eaddc38b-5c2d-572e-93ff-4771886ceacb" name="XIAO MG24 Sense" abstractType="#1e253dda-789b-5529-8bb9-992db3bb0b12">
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="34ce50c1-0f9e-5d0d-8f4e-aab50acace59" deployedElement="#ee2b639f-671e-5830-a6fb-5212b0214024" location="#eaddc38b-5c2d-572e-93ff-4771886ceacb"/>
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="ff497890-f9b3-537d-8b16-06a157d420c8" deployedElement="#6e703a57-529e-59cb-90f2-55771c536ae3" location="#eaddc38b-5c2d-572e-93ff-4771886ceacb"/>
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="37a7fd8a-119d-57c6-902a-8b73485c3e20" deployedElement="#83e4f99f-937b-5d2d-9676-4f1efdc16e04" location="#eaddc38b-5c2d-572e-93ff-4771886ceacb"/>
+          </ownedFeatures>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="051374fa-109b-5e4c-b14d-14ba29ae9578" name="モータードライバー KEIMYO-001" nature="NODE">
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="b2fa781e-bed1-513d-8ef7-8caad3f0de1e" name="PP 制御信号と電圧の測定"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="beeae389-b9d9-5269-ab02-ff554d124cc2" name="PP 電源の配線"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="f90ac497-a66a-5d25-a3d3-23dc45bf41d2" name="PP モーターの配線"/>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="88b7f975-13b1-5c16-97db-202184cadae4" name="モータードライバー KEIMYO-001" abstractType="#051374fa-109b-5e4c-b14d-14ba29ae9578">
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="ba714eb0-ded7-5280-8283-d3aa5d5a1c51" deployedElement="#ab718578-ab97-5d5a-b08d-f0f263047818" location="#88b7f975-13b1-5c16-97db-202184cadae4"/>
+          </ownedFeatures>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="b97d3cca-afb9-597a-bd87-6587d23f36fe" name="マッハダッシュモーターPRO" nature="NODE">
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="eca27aad-f707-5f3f-af8e-f46593ea7018" name="PP モーターの配線"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="096a488a-dd58-5e25-ae98-1a8ecec4f0d5" name="PP ギア（3.5:1）"/>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="e361016c-f5c4-537e-bff4-a1524a321427" name="マッハダッシュモーターPRO" abstractType="#b97d3cca-afb9-597a-bd87-6587d23f36fe">
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="e10ba014-d4c0-52ac-b364-e5bb92df4acb" deployedElement="#618f6da8-6f6b-5860-92e6-e7b9aadaaae8" location="#e361016c-f5c4-537e-bff4-a1524a321427"/>
+          </ownedFeatures>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="6963a000-3fd0-58a3-b219-03078207448c" name="ニッケル水素電池 2 本" nature="NODE" appliedPropertyValues="#af9258d6-dce9-58e5-8627-9afad042b521 #27387560-5663-5533-ad4a-0794e349757a #173cf275-a1ff-59d4-a98e-dd8ca04170de #36fe9324-b7ae-54e6-a1b0-0c6393d3f4d5 #a5335a8d-dc1f-5ce7-912a-e97766c093d5 #08d15914-cc68-540a-af25-d1aabb03962f #f11d70bf-5c70-5fb8-9e8f-5734001139f0 #4fed051f-40cd-54d1-b54c-83fbbc037052 #489c6a7c-f717-567e-90ed-430506b20b98 #03ae628f-84cd-501b-a30f-33373cc48f3b #a1bc9b04-e66b-5f84-8726-e204da12646c #927c631e-b190-5e3a-8aff-3fda9a42d18d">
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="cd4c9570-5562-5703-a212-c83569983dea" name="PP 電源の配線"/>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="e8ed2f12-1625-5f19-9aec-374cafebb985" name="ニッケル水素電池 2 本" abstractType="#6963a000-3fd0-58a3-b219-03078207448c">
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="1356bb0c-a818-55a1-8213-d232b6764905" deployedElement="#b69ccb08-95cf-5099-952e-de2e93d76b7f" location="#e8ed2f12-1625-5f19-9aec-374cafebb985"/>
+          </ownedFeatures>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="9e51267d-a7bd-5182-8eaf-bf35440b11bf" name="マッドレイザー（MA シャーシ）" nature="NODE" appliedPropertyValues="#2eedf848-8cbe-5af7-a1bf-3e8b352bbc6d #63834d3a-746f-57c3-b19b-d1a2fe4a7ae8 #f2034be7-3596-510a-a563-761d345c0c82">
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="5b09db1b-f182-5907-8720-61c073039443" name="PP ギア（3.5:1）"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="55219bb4-c20a-57a9-8e85-819611f01031" name="PP タイヤとローラーの接触"/>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="ed276843-1127-5aa6-b79d-6889130131fb" name="マッドレイザー（MA シャーシ）" abstractType="#9e51267d-a7bd-5182-8eaf-bf35440b11bf">
+            <ownedDeploymentLinks xsi:type="org.polarsys.capella.core.data.pa.deployment:PartDeploymentLink" id="75426497-a6b6-524f-9586-545468ecc56e" deployedElement="#ac7b63cb-8630-5b85-b388-ebd8d5daee2b" location="#ed276843-1127-5aa6-b79d-6889130131fb"/>
+          </ownedFeatures>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="07132bfa-8f5e-57ec-8fa2-c09a6c3e7548" name="計測ソフト" nature="BEHAVIOR">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="4e874076-9f7b-5f2e-be0e-6adf1690433c" targetElement="#931a58ed-61af-5d0e-b722-dc99bac6eeb6" sourceElement="#07132bfa-8f5e-57ec-8fa2-c09a6c3e7548"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="48263cf5-2c9a-5d3c-b3b0-d143f5303fe7" targetElement="#88d08077-ce39-5c84-a223-ffad631f0261" sourceElement="#07132bfa-8f5e-57ec-8fa2-c09a6c3e7548"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="6e0e2ac4-9b27-507d-be93-e56189fb76a2" targetElement="#b97179da-afc6-5937-a009-dd051dae947a" sourceElement="#07132bfa-8f5e-57ec-8fa2-c09a6c3e7548"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="3630f927-950c-5218-ad5e-72828d8caaed" name="CP 曲がる速さ / 車の向き / 機首上げの速さ / 静止時の電圧" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="c14f6b95-6f2c-5371-af14-48928029195e" targetElement="#d6377aa8-8cab-51ab-9dee-4eee5029a2a1" sourceElement="#3630f927-950c-5218-ad5e-72828d8caaed"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="de3cf5d7-8db5-5642-aa23-e04573041e40" targetElement="#dadcbcdc-0e51-5fda-ad6b-f8e9b19ac38c" sourceElement="#3630f927-950c-5218-ad5e-72828d8caaed"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="b9aa1779-4df4-5813-a35f-a285e18ad405" targetElement="#d111bb58-116c-5112-9361-74c31d387a84" sourceElement="#3630f927-950c-5218-ad5e-72828d8caaed"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9d05c5bd-ba19-5c41-a1d8-0253c677d9f8" targetElement="#35f22d02-3a88-518d-acb9-86b60817c477" sourceElement="#3630f927-950c-5218-ad5e-72828d8caaed"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="24717aaa-aa68-558a-8b9f-7527d7140482" targetElement="#3272e860-94ae-5a41-b29a-3b7fcc98ceb0" sourceElement="#3630f927-950c-5218-ad5e-72828d8caaed"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="f7f4a11e-c2d9-57f5-8279-260dc2f74578" name="CP 電池の電圧" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="80fabf30-44e4-57de-b29c-045c7e48cc53" targetElement="#a2fe7d45-1b19-58b7-9828-649e47887935" sourceElement="#f7f4a11e-c2d9-57f5-8279-260dc2f74578"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="b69b2e69-c3d2-5e7f-8ef0-e7e30db1b349" name="CP IMU の値" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="f392664b-219e-5076-9d1e-bd682791a62a" targetElement="#c94eee84-e49b-5b60-b5e2-33f9882d61bd" sourceElement="#b69b2e69-c3d2-5e7f-8ef0-e7e30db1b349"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="31614ce1-d579-58fd-be07-3e3024ff7d8c" name="CP 車の動き" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="85d4a486-cfd9-5a36-9607-5fd7976686c7" targetElement="#528b0489-ec93-566c-977c-00ad34c33da1" sourceElement="#31614ce1-d579-58fd-be07-3e3024ff7d8c"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="ee2b639f-671e-5830-a6fb-5212b0214024" name="計測ソフト" abstractType="#07132bfa-8f5e-57ec-8fa2-c09a6c3e7548"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="73cf19ea-e711-5645-822b-1d4596ebf259" name="走行制御ソフト" nature="BEHAVIOR" appliedPropertyValues="#cfe84363-ad90-5ea7-bc59-ba71c3f60fdf #49bea831-ed8a-5ad5-87be-e0985157b98d #19f31556-53d0-503d-98a1-cbdb4c063718 #15a0189c-6523-51a6-baff-be156cddc3b7 #e7731b68-53a8-5194-9998-87543bad8cf7 #6ebb8c32-4319-5d45-b5df-968f04167098 #b080f060-5e1c-54ce-b4f1-e32b6f2c32ad #691d80cb-a787-5451-ac47-bce16e820b6b #2536b3fc-9e78-55ec-9d6c-c628a0f525ca #d3288e2c-c511-5ed2-9f1e-4aabdde17b37 #afdcb94c-d206-5463-bbc9-580fefbd6b8f #e2b69911-46a0-5f57-af29-22472bec48ca #a43c06bd-fdbd-51c6-82d9-f8ecb48d8e2e #95165329-9e9e-51e4-8d33-805f6301e04e #2cb68ab1-a580-57b4-9eb3-1b5d5c1c6244 #2d3ce4e5-99e7-5915-8e18-affdcaaac904 #6e6e9787-85ae-5d92-816c-d9c150b35ee3 #97f7ee41-4895-5477-b5b0-73a32a9f27d4 #ceb1549b-b452-59e5-93da-f5b1535d3349 #88f92ccb-56d6-581c-add1-495e5bbdc222 #4bc3553f-a6ab-5693-a7c2-65fbbb299b8f #2c4318f8-ee45-5c2d-aa52-98892f5f6dbb #b638189a-0294-5fc5-bef2-4c43fe095a18 #b37ff255-32c7-5f3b-bdb3-605bb564d9ee">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="ad1b909f-df4c-500c-9e7f-7855c09b3d11" targetElement="#80ade658-644f-5481-82ff-cb05664bb76e" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="43479b0b-5386-5c26-8fbf-ffbde1fa5939" targetElement="#2b53caaf-ae73-5a01-819c-9e3b24e51bc3" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="730a3c1a-ff89-5a54-b9c7-4501de6701e2" targetElement="#637c8ea5-d9c8-56ea-9527-14359f8103fd" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="3a5b772a-3bb0-5904-aba5-cc5eb08d0235" targetElement="#6d37274a-c945-5d3c-81aa-7ee63284667a" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="9ab4b607-037b-5dc5-b6b1-73c89ef24175" targetElement="#59dec060-18f9-5e91-ab09-144b31160a24" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="56125436-1278-5419-846d-da45b99517c9" targetElement="#75c00e43-fbe8-5133-bb46-21e641a37291" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="983ace8e-b051-5c34-925f-443e459cebe2" targetElement="#2186ff92-c144-5188-b7c7-30b77e2dbe30" sourceElement="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="82dcc152-26ee-5318-b145-4335101b951a" name="CP 上限の設定" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="3679f68b-502e-5e33-b8fb-fd482c3d3261" targetElement="#3c5ac303-663b-587e-a190-e228ae158374" sourceElement="#82dcc152-26ee-5318-b145-4335101b951a"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e" name="CP 曲がる速さ / 車の向き / 機首上げの速さ / 静止時の電圧" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="66e062a6-5486-5cbe-8174-9c8e5f256c2f" targetElement="#098c75df-3a3f-508a-9395-e957f6c1da9b" sourceElement="#5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="a9f8d834-3c12-54f8-ad2a-41cdefe7f2ca" targetElement="#06701148-f82a-51bb-90c5-9cfddb387bde" sourceElement="#5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="4b9e2ba2-b171-55c2-a67f-9deaf401524b" targetElement="#45e08033-2324-53a7-9023-aecc89aace55" sourceElement="#5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="6d639214-0413-57c8-9680-05ab322b5026" targetElement="#692a3040-fe31-5443-9b28-f8654cd6bcde" sourceElement="#5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e"/>
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="5fd3a77b-e564-5a8d-919c-cbc6bb50b22b" targetElement="#5f5ac0dc-ceda-57d4-8ca4-5125363363ff" sourceElement="#5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="27cd4519-596c-540d-95fb-446a636daf5e" name="CP PWM（0〜100%）" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="85baeb8c-37c8-5c5b-aa6c-5d9bb7efe60f" targetElement="#986ea83c-8a46-5838-99b9-a8de9bc81af7" sourceElement="#27cd4519-596c-540d-95fb-446a636daf5e"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="75624656-d3b9-5b13-992f-25c8b1c7f66a" name="CP 出力の値" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="531c6f17-026c-5020-8a44-842694b762fe" targetElement="#6169e7ae-47cc-58af-8218-75c515459b54" sourceElement="#75624656-d3b9-5b13-992f-25c8b1c7f66a"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="6e703a57-529e-59cb-90f2-55771c536ae3" name="走行制御ソフト" abstractType="#73cf19ea-e711-5645-822b-1d4596ebf259"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="a37b3464-06d6-5571-b492-5b6b6e8b09c3" name="通信と記録ソフト" nature="BEHAVIOR">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="6a0e7e9d-3aee-5436-9871-d78867d336b0" targetElement="#6b63c42f-1292-5bf3-a8c2-fd87722d31ee" sourceElement="#a37b3464-06d6-5571-b492-5b6b6e8b09c3"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="e741441d-9547-5da2-8de8-01ecaa090609" targetElement="#63e32fa6-5f42-5600-aacd-e747b31ea9cc" sourceElement="#a37b3464-06d6-5571-b492-5b6b6e8b09c3"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="1c431d9f-a4ae-5345-af06-ba3e68ffa231" targetElement="#934cb5b9-7861-5655-8f3d-34c248d6e3fe" sourceElement="#a37b3464-06d6-5571-b492-5b6b6e8b09c3"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="5704ced2-8d0f-5521-952e-1eb5ba180290" name="CP 設定と走行の指示" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="2ca7d3a1-7871-5761-b6f6-7a4bbdd8ea9f" targetElement="#b0e509ba-3022-5346-8d07-9b8f25889dd8" sourceElement="#5704ced2-8d0f-5521-952e-1eb5ba180290"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="49d5799f-b1ad-59cd-836b-dfda218ce96e" name="CP 上限の設定" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="562bb238-ceea-5e28-a384-91f9a1463692" targetElement="#3c9af3bb-52ed-5ceb-a9ac-82e4de1e1895" sourceElement="#49d5799f-b1ad-59cd-836b-dfda218ce96e"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="39dbd47b-a0e7-5cfd-a334-e9db3c97c011" name="CP IMU の値" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="7231b00c-7808-509d-9bc9-244805c10d77" targetElement="#9d97a968-1943-5009-a4d7-82d90f5420cb" sourceElement="#39dbd47b-a0e7-5cfd-a334-e9db3c97c011"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="def40ac1-60d5-575d-9735-9a587b00d778" name="CP 出力の値" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="659aac80-eb13-5564-a53d-ad5241efdef4" targetElement="#cde47591-19bf-5145-a4d3-b5b4944649a1" sourceElement="#def40ac1-60d5-575d-9735-9a587b00d778"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="709934f8-c232-5cc2-9beb-a08b70ff9baa" name="CP 走行記録" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="ac8ae48a-5399-5eed-83bc-44fbbdbdef80" targetElement="#0e7ff074-8f36-5c9f-8ba7-82b4d9d8dc62" sourceElement="#709934f8-c232-5cc2-9beb-a08b70ff9baa"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="83e4f99f-937b-5d2d-9676-4f1efdc16e04" name="通信と記録ソフト" abstractType="#a37b3464-06d6-5571-b492-5b6b6e8b09c3"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="63d5e0e2-66a8-52f0-932d-3d6e347f7550" name="モーター駆動回路" nature="BEHAVIOR">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="e0c69631-0db2-5085-b43e-330c935f061d" targetElement="#a90dccbd-d8a1-5f27-b19f-32237eb9a210" sourceElement="#63d5e0e2-66a8-52f0-932d-3d6e347f7550"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="0a9db66a-f6f4-5f5a-a1f9-73560d584d65" targetElement="#5b33ffc5-2a60-551d-89a7-b870f50524da" sourceElement="#63d5e0e2-66a8-52f0-932d-3d6e347f7550"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="2df22a11-2e20-5b43-888b-a4d5c9240e61" name="CP PWM（0〜100%）" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="1f9be57a-233b-56f1-b7d7-1f7ecd6176cc" targetElement="#24e33322-173a-5703-b29c-cde69c2f3916" sourceElement="#2df22a11-2e20-5b43-888b-a4d5c9240e61"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="de60dc77-d4e4-5e99-8e44-2b6a97d18b3f" name="CP 電力" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="ec935a8b-9fa3-5d0b-b88b-4b2f9b123ab9" targetElement="#ef683b09-a2f7-54e7-b133-57b56abd47a2" sourceElement="#de60dc77-d4e4-5e99-8e44-2b6a97d18b3f"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="5bb95d58-ec15-5593-a503-6ccac6469f96" name="CP モーター電流" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="0c32d38c-d6b1-5b4c-8f99-fd3b881d4129" targetElement="#8abd880b-341d-5a78-be40-134dee52f190" sourceElement="#5bb95d58-ec15-5593-a503-6ccac6469f96"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="ab718578-ab97-5d5a-b08d-f0f263047818" name="モーター駆動回路" abstractType="#63d5e0e2-66a8-52f0-932d-3d6e347f7550"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="ee9e863c-1130-5c81-81ce-0a239877e63f" name="回転の発生" nature="BEHAVIOR">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="084742ac-b5b0-506d-a43e-550829f6c872" targetElement="#a90dccbd-d8a1-5f27-b19f-32237eb9a210" sourceElement="#ee9e863c-1130-5c81-81ce-0a239877e63f"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="45efb901-cbde-5b21-9566-645a6942fd1f" targetElement="#375865c8-8657-5d9b-b745-8b7d729ceecf" sourceElement="#ee9e863c-1130-5c81-81ce-0a239877e63f"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="787b0608-428c-5c2a-9c33-a7752937d01c" name="CP モーター電流" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="337006e7-b854-581a-81a0-9e96c17e4770" targetElement="#bfec623b-64b4-5625-8b7b-0bcca697aad9" sourceElement="#787b0608-428c-5c2a-9c33-a7752937d01c"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="8b505237-ca09-58a9-8770-024921369397" name="CP 回転力" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="b7e09fdd-27a4-5eb8-808c-f20209914619" targetElement="#be2fb7d8-e99e-571f-a7d9-1116e55bc973" sourceElement="#8b505237-ca09-58a9-8770-024921369397"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="618f6da8-6f6b-5860-92e6-e7b9aadaaae8" name="回転の発生" abstractType="#ee9e863c-1130-5c81-81ce-0a239877e63f"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="bc7df820-91ca-5fb5-9100-af2f3cf98861" name="ギアと車輪での推進" nature="BEHAVIOR">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="697ac980-8037-5b4e-b89f-96937df93d95" targetElement="#a90dccbd-d8a1-5f27-b19f-32237eb9a210" sourceElement="#bc7df820-91ca-5fb5-9100-af2f3cf98861"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="ad7f8499-5757-5113-a1bb-6f385dbe98b8" targetElement="#f88d161f-d625-5c20-8af3-75dd0b26fbe2" sourceElement="#bc7df820-91ca-5fb5-9100-af2f3cf98861"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="c84c3612-e636-5a0f-a8e2-81fb5bb37ec3" name="CP 回転力" orientation="IN" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="5a8f1131-e8b2-527f-badb-164180e35385" targetElement="#e9548f9e-fd2c-5c08-bd98-8353192dbb98" sourceElement="#c84c3612-e636-5a0f-a8e2-81fb5bb37ec3"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="b2131833-5939-5181-b346-cfe70d0149cb" name="CP 車が押す力" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9ea1fdc7-e97e-5c4b-b3cb-0868c208de37" targetElement="#6a0fd9b8-ff6d-50f7-85e6-c4f57caa41af" sourceElement="#b2131833-5939-5181-b346-cfe70d0149cb"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="ac7b63cb-8630-5b85-b388-ebd8d5daee2b" name="ギアと車輪での推進" abstractType="#bc7df820-91ca-5fb5-9100-af2f3cf98861"/>
+          <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="90bd9c57-3123-580a-bc39-381be1f9136a" name="給電" nature="BEHAVIOR">
+            <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="7ad00ea2-1e31-52e2-8ed3-765e097aa691" targetElement="#8546c4c6-6760-5aea-9ffe-51589e47b1ba" sourceElement="#90bd9c57-3123-580a-bc39-381be1f9136a"/>
+            <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="82e03b36-4b32-5449-87fc-65826de017d6" targetElement="#5b77ca91-d8ca-5751-802a-26a065fbaae8" sourceElement="#90bd9c57-3123-580a-bc39-381be1f9136a"/>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="1e6b736b-7530-5f86-a216-a0bcac41d7c8" name="CP 電力" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="d09c33f4-dcb6-5324-9ca5-cac872059e76" targetElement="#8341102d-839c-544c-9fa9-130d3e9b56fd" sourceElement="#1e6b736b-7530-5f86-a216-a0bcac41d7c8"/>
+            </ownedFeatures>
+            <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="86b433d8-a249-5dcb-bbbf-14a6777ec1d8" name="CP 電池の電圧" orientation="OUT" kind="FLOW">
+              <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="869ff883-b611-5c0a-88d2-9650f193204c" targetElement="#6282226f-55af-5f20-989f-704d41e43ad7" sourceElement="#86b433d8-a249-5dcb-bbbf-14a6777ec1d8"/>
+            </ownedFeatures>
+          </ownedPhysicalComponents>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:Part" id="b69ccb08-95cf-5099-952e-de2e93d76b7f" name="給電" abstractType="#90bd9c57-3123-580a-bc39-381be1f9136a"/>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="c3713a5e-4548-5ad2-b446-3031297d7f4a" name="上限の設定" source="#49d5799f-b1ad-59cd-836b-dfda218ce96e" target="#82dcc152-26ee-5318-b145-4335101b951a" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="2b8ce9e6-bc00-54e0-ab91-7e004e4c4af8" targetElement="#9c7ebcf3-119c-506e-96fc-97f76e588dc3" sourceElement="#c3713a5e-4548-5ad2-b446-3031297d7f4a"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="cb3fa338-1d4a-5da3-bf7d-422f5a5ab2e5" name="曲がる速さ / 車の向き / 機首上げの速さ / 静止時の電圧" source="#3630f927-950c-5218-ad5e-72828d8caaed" target="#5151dd54-6dd9-5ec3-940b-f6cdc9a3cd6e" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="ff4d2bb3-bf41-5ba5-a99d-9c9e3d4ca264" targetElement="#e2482548-4759-5f87-871e-b8886a632b1c" sourceElement="#cb3fa338-1d4a-5da3-bf7d-422f5a5ab2e5"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="39976ea5-7828-5af9-ad08-29df97a4a5bb" targetElement="#9e05d2ec-ff68-53b1-8388-3a5673633661" sourceElement="#cb3fa338-1d4a-5da3-bf7d-422f5a5ab2e5"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="d3db1be4-0fc4-52a6-950c-3a82dda5bbb4" targetElement="#ebbabb06-cfee-59c4-bc59-b60f8e30f245" sourceElement="#cb3fa338-1d4a-5da3-bf7d-422f5a5ab2e5"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="22999617-0b46-5cbd-8d0f-55a583458368" targetElement="#cd94a2ed-88f4-5a09-a13e-4daa1d1bab46" sourceElement="#cb3fa338-1d4a-5da3-bf7d-422f5a5ab2e5"/>
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="c6732e4e-aa2e-522f-a2cd-aec2d0062eab" targetElement="#866f511b-6fc6-5177-96c9-21ed968a62d6" sourceElement="#cb3fa338-1d4a-5da3-bf7d-422f5a5ab2e5"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="c98f769a-bb62-58ef-9916-e5ffeb0530fa" name="PWM（0〜100%）" source="#27cd4519-596c-540d-95fb-446a636daf5e" target="#2df22a11-2e20-5b43-888b-a4d5c9240e61" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="dddd6d8f-149e-58c4-acc8-81913a645dd3" targetElement="#75f5b45e-75bb-53d8-bb1a-aad9517dfa89" sourceElement="#c98f769a-bb62-58ef-9916-e5ffeb0530fa"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="74d997b3-77d8-5467-8df8-7e87b57087c9" name="電力" source="#1e6b736b-7530-5f86-a216-a0bcac41d7c8" target="#de60dc77-d4e4-5e99-8e44-2b6a97d18b3f" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="ed8115d6-727c-5aa3-b68a-4e956b4f4ba2" targetElement="#da8f4c36-4802-583a-875a-14925b0eecd6" sourceElement="#74d997b3-77d8-5467-8df8-7e87b57087c9"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="b28bead9-2911-55bf-bd24-91192e672036" name="電池の電圧" source="#86b433d8-a249-5dcb-bbbf-14a6777ec1d8" target="#f7f4a11e-c2d9-57f5-8279-260dc2f74578" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="8c073d67-fed5-5d93-a1a0-1d4a164d9117" targetElement="#30d00eef-4e16-5905-99c1-1ec7acea3984" sourceElement="#b28bead9-2911-55bf-bd24-91192e672036"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="5fbabb60-60f6-5b3f-850f-13ff6200b596" name="モーター電流" source="#5bb95d58-ec15-5593-a503-6ccac6469f96" target="#787b0608-428c-5c2a-9c33-a7752937d01c" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="4c59fac5-0c69-55f2-a298-ab38259ff073" targetElement="#04d83b7a-c5f3-5218-b591-0ceefa2cd18b" sourceElement="#5fbabb60-60f6-5b3f-850f-13ff6200b596"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="e880315f-338a-5be0-9921-1d857999f766" name="回転力" source="#8b505237-ca09-58a9-8770-024921369397" target="#c84c3612-e636-5a0f-a8e2-81fb5bb37ec3" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="4219fd47-ea97-5359-8068-5d26a795d30e" targetElement="#75c2b46c-3b7f-54ed-92f2-e9a972ac59d9" sourceElement="#e880315f-338a-5be0-9921-1d857999f766"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="a1541749-49f0-5011-bb0e-ae0768d43bd5" name="IMU の値" source="#b69b2e69-c3d2-5e7f-8ef0-e7e30db1b349" target="#39dbd47b-a0e7-5cfd-a334-e9db3c97c011" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="f4ae3c52-9ead-5f3b-a6af-ebcb1555c5bd" targetElement="#f11a7bc6-54b3-5c86-b53a-21c82de37d8d" sourceElement="#a1541749-49f0-5011-bb0e-ae0768d43bd5"/>
+          </ownedComponentExchanges>
+          <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="17a87ffc-43a1-5c09-b3bc-5486cbc2d75f" name="出力の値" source="#75624656-d3b9-5b13-992f-25c8b1c7f66a" target="#def40ac1-60d5-575d-9735-9a587b00d778" kind="FLOW">
+            <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="8de881de-d372-5fea-a4b9-62c12b727541" targetElement="#946ec471-534a-52fe-b664-7fd5f54e668d" sourceElement="#17a87ffc-43a1-5c09-b3bc-5486cbc2d75f"/>
+          </ownedComponentExchanges>
+          <ownedPhysicalLinks xsi:type="org.polarsys.capella.core.data.cs:PhysicalLink" id="1ed41609-afd1-53b3-b5db-c75667d9e508" name="制御信号と電圧の測定" linkEnds="#0cee9e8d-361f-51a2-912f-7c4bc55c772b #b2fa781e-bed1-513d-8ef7-8caad3f0de1e"/>
+          <ownedPhysicalLinks xsi:type="org.polarsys.capella.core.data.cs:PhysicalLink" id="d8e72ac9-0716-574e-8894-631c1a0e4c6b" name="電源の配線" linkEnds="#cd4c9570-5562-5703-a212-c83569983dea #beeae389-b9d9-5269-ab02-ff554d124cc2"/>
+          <ownedPhysicalLinks xsi:type="org.polarsys.capella.core.data.cs:PhysicalLink" id="e9b154b4-d581-5618-8646-5851fbd8171e" name="モーターの配線" linkEnds="#f90ac497-a66a-5d25-a3d3-23dc45bf41d2 #eca27aad-f707-5f3f-af8e-f46593ea7018"/>
+          <ownedPhysicalLinks xsi:type="org.polarsys.capella.core.data.cs:PhysicalLink" id="cfa3f0ff-86f5-58a1-bee9-3585ef698401" name="ギア（3.5:1）" linkEnds="#096a488a-dd58-5e25-ae98-1a8ecec4f0d5 #5b09db1b-f182-5907-8720-61c073039443"/>
+        </ownedPhysicalComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="f0eedfde-5740-52b8-850f-b0626aa26ef8" name="ミニ四駆AI" abstractType="#3f76a460-36f0-5707-afc4-725141c7d0dc"/>
+        <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="91437cac-e184-5866-9b0e-afe7c374afd3" name="走らせる人（PC）" actor="true" human="true" nature="NODE">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="5e4e5cba-c389-5cf2-83ff-5f2f015ab45a" targetElement="#47aa2dea-f752-504c-93e1-d3435d0222cd" sourceElement="#91437cac-e184-5866-9b0e-afe7c374afd3"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="f1306b6d-85c6-53f2-9473-22f42380b667" targetElement="#b2a8b195-591e-5f44-92c5-41a3f73f5309" sourceElement="#91437cac-e184-5866-9b0e-afe7c374afd3"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="610a565f-90dc-539c-acd6-30e5afcac502" targetElement="#01c3e150-6c80-59e4-9f9b-d610bb6f4bd2" sourceElement="#91437cac-e184-5866-9b0e-afe7c374afd3"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="1bee5cd0-5bbb-53b5-a2c3-3cb9a9448874" name="CP 設定と走行の指示" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="9879201e-df84-5738-880c-de230a5aed4a" targetElement="#a605b18a-ef0c-5be8-8df9-ba0189f70d3d" sourceElement="#1bee5cd0-5bbb-53b5-a2c3-3cb9a9448874"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="cb472b6e-229b-52fa-8f00-65a7498e5c44" name="CP 走行記録" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="d39ba6c7-19f0-5ea1-bfe5-9f8ad2d69cc9" targetElement="#d9f2062c-c412-5d7c-9a0e-814bff4c9b95" sourceElement="#cb472b6e-229b-52fa-8f00-65a7498e5c44"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="71ce96e3-fb9a-5417-ad34-da71f93f6942" name="PP BLE"/>
+        </ownedPhysicalComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="1403c2cb-88b0-56d3-acd2-426b0237730b" name="走らせる人（PC）" abstractType="#91437cac-e184-5866-9b0e-afe7c374afd3"/>
+        <ownedPhysicalComponents xsi:type="org.polarsys.capella.core.data.pa:PhysicalComponent" id="a462ea79-51b9-595b-9210-b769c0cbf640" name="コース" actor="true" nature="NODE">
+          <ownedComponentRealizations xsi:type="org.polarsys.capella.core.data.cs:ComponentRealization" id="7f58537b-0ccf-53b2-8e1d-f1e1d7440a09" targetElement="#91c0337a-799b-5992-a0c1-ccc48e90b7b4" sourceElement="#a462ea79-51b9-595b-9210-b769c0cbf640"/>
+          <ownedFunctionalAllocation xsi:type="org.polarsys.capella.core.data.fa:ComponentFunctionalAllocation" id="120c4585-5e52-503a-b882-7943451fdcbe" targetElement="#8198bed5-8103-5f9d-953b-f0a4ee331836" sourceElement="#a462ea79-51b9-595b-9210-b769c0cbf640"/>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="a27d1dac-039c-5c16-a74a-86347fe363cc" name="CP 車が押す力" orientation="IN" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="7d8827eb-1e4c-5571-b9af-7e28d828f1a6" targetElement="#2304675e-e51c-5f45-bb69-5e98e24b420e" sourceElement="#a27d1dac-039c-5c16-a74a-86347fe363cc"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.fa:ComponentPort" id="084192b2-1fe8-5f5f-8468-274ffec25506" name="CP 車の動き" orientation="OUT" kind="FLOW">
+            <ownedPortAllocations xsi:type="org.polarsys.capella.core.data.information:PortAllocation" id="759f8ef8-7a60-5ce9-b4c1-25441d0e4645" targetElement="#87033163-47ac-594f-a52e-d5341adab65a" sourceElement="#084192b2-1fe8-5f5f-8468-274ffec25506"/>
+          </ownedFeatures>
+          <ownedFeatures xsi:type="org.polarsys.capella.core.data.cs:PhysicalPort" id="90a2f714-040e-5f8b-be1e-c7157e9dee71" name="PP タイヤとローラーの接触"/>
+        </ownedPhysicalComponents>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="7a3e2ec6-bf04-5a13-ba08-6417ba4da187" name="コース" abstractType="#a462ea79-51b9-595b-9210-b769c0cbf640"/>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="b88f5c45-4966-5629-86e4-a86c7ea635c4" name="設定と走行の指示" source="#1bee5cd0-5bbb-53b5-a2c3-3cb9a9448874" target="#5704ced2-8d0f-5521-952e-1eb5ba180290" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="b5331ec7-73fa-5dcf-b6ec-04e601de451c" targetElement="#764cc3ed-9652-5ec4-98a2-41ddce34fd80" sourceElement="#b88f5c45-4966-5629-86e4-a86c7ea635c4"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="8408d08f-c0bb-591b-adc1-0524ca187f68" name="走行記録" source="#709934f8-c232-5cc2-9beb-a08b70ff9baa" target="#cb472b6e-229b-52fa-8f00-65a7498e5c44" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="0df1cb32-61ba-57ae-8337-8b8dd035f45d" targetElement="#86a14a90-551a-5287-a181-5ef42d0a247d" sourceElement="#8408d08f-c0bb-591b-adc1-0524ca187f68"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="d73f51fc-dea8-51cf-8ec8-847e41b3c298" name="車が押す力" source="#b2131833-5939-5181-b346-cfe70d0149cb" target="#a27d1dac-039c-5c16-a74a-86347fe363cc" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="8f5368d9-3cf0-5a10-8de2-700b16d5f90f" targetElement="#2c4ab584-2c1a-5f2c-807f-8dfae7084bd1" sourceElement="#d73f51fc-dea8-51cf-8ec8-847e41b3c298"/>
+        </ownedComponentExchanges>
+        <ownedComponentExchanges xsi:type="org.polarsys.capella.core.data.fa:ComponentExchange" id="1db0e2e8-206a-5f9f-9b0e-361666ff3402" name="車の動き" source="#084192b2-1fe8-5f5f-8468-274ffec25506" target="#31614ce1-d579-58fd-be07-3e3024ff7d8c" kind="FLOW">
+          <ownedComponentExchangeFunctionalExchangeAllocations xsi:type="org.polarsys.capella.core.data.fa:ComponentExchangeFunctionalExchangeAllocation" id="1e5e9519-fda8-5134-856d-b5a5767ce491" targetElement="#4459cdd6-039e-5c6e-b10b-64c88f2e4c43" sourceElement="#1db0e2e8-206a-5f9f-9b0e-361666ff3402"/>
+        </ownedComponentExchanges>
+        <ownedPhysicalLinks xsi:type="org.polarsys.capella.core.data.cs:PhysicalLink" id="dd49c269-7490-574e-98f6-caed9a70596f" name="BLE" linkEnds="#71ce96e3-fb9a-5417-ad34-da71f93f6942 #631d8c0b-1874-5ffd-a31a-903d7a55b0c8"/>
+        <ownedPhysicalLinks xsi:type="org.polarsys.capella.core.data.cs:PhysicalLink" id="b318c0b9-2927-5890-a9dc-cc838cb48112" name="タイヤとローラーの接触" linkEnds="#55219bb4-c20a-57a9-8e85-819611f01031 #90a2f714-040e-5f8b-be1e-c7157e9dee71"/>
+      </ownedPhysicalComponentPkg>
+      <ownedPropertyValuePkgs xsi:type="org.polarsys.capella.core.data.capellacore:PropertyValuePkg" id="0d4fcac9-c040-5dae-8a08-bbff630063ed" name="設計案とシミュレーション">
+        <ownedPropertyValueGroups xsi:type="org.polarsys.capella.core.data.capellacore:PropertyValueGroup" id="51cc793b-ee6f-5b3c-9d88-edd599af065c" name="今の車体（既定の設定）">
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="6bf1b851-a581-5565-806e-01b89a6b52f5" name="車全体の重さ [g]" value="137.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="af9258d6-dce9-58e5-8627-9afad042b521" name="電池電圧 満充電 [V]" value="2.84"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="27387560-5663-5533-ad4a-0794e349757a" name="電池電圧 残り少ない [V]" value="2.45"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="173cf275-a1ff-59d4-a98e-dd8ca04170de" name="計算で引く電圧 [V]" value="0.14"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="36fe9324-b7ae-54e6-a1b0-0c6393d3f4d5" name="電池の内部抵抗 [ohm]" value="0.25"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="2eedf848-8cbe-5af7-a1bf-3e8b352bbc6d" name="吸引力 [車重の倍数]" value="0.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="cfe84363-ad90-5ea7-bc59-ba71c3f60fdf" name="電圧あたりの加速 137 g のとき [m/s2/V]" value="2.9"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="49bea831-ed8a-5ad5-87be-e0985157b98d" name="V_RAMP 登り口の上限 [m/s]" value="3.2"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="19f31556-53d0-503d-98a1-cbdb4c063718" name="V_OUT 外側カーブの上限 [m/s]" value="4.2"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="15a0189c-6523-51a6-baff-be156cddc3b7" name="V_X 交差の上限 [m/s]" value="4.4"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="e7731b68-53a8-5194-9998-87543bad8cf7" name="V_IN 内側カーブの上限 [m/s]" value="3.8"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="6ebb8c32-4319-5d45-b5df-968f04167098" name="BRAKE_S 登り口ブレーキ [s]" value="0.12"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="b080f060-5e1c-54ce-b4f1-e32b6f2c32ad" name="GAIN 補正の強さ" value="2.5"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="691d80cb-a787-5451-ac47-bce16e820b6b" name="V_TARGET 出力の上限 [V]（0 = なし）" value="0.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="0e16422b-e834-5f63-b8f4-29c595574510" value="7.22" name="結果 5 周 満充電 [s]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="accc2110-d61c-5c24-8c85-dd2eee6263a0" value="7.53" name="結果 5 周 残り少ない [s]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="7e2fc81c-3fdb-5f2f-9fd1-77ebfed49214" value="99.2" name="結果 完走率 満充電 [%]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="3303168b-5339-5a83-b2fc-cb834e553d88" value="98.3" name="結果 完走率 残り少ない [%]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="0e9118e5-585f-5f76-ae9a-29db476797a8" value="NG 5 周 7.22 秒（満充電）" name="R1 の判定：今の車体（既定の設定）"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="8ec1cd95-52e1-5766-9e29-24477f181908" value="OK 完走 99.2%（満充電）" name="R2 の判定：今の車体（既定の設定）"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="afa934e9-570d-5fbd-b0af-a5535ac3b709" value="OK 完走 99.2% / 98.3%（満充電 / 残り少ない）" name="R3 の判定：今の車体（既定の設定）"/>
+        </ownedPropertyValueGroups>
+        <ownedPropertyValueGroups xsi:type="org.polarsys.capella.core.data.capellacore:PropertyValueGroup" id="11915fc6-0819-5ac0-bff6-22d1c3c4368c" name="今の車体（調整した設定）">
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="aff87ad8-02d4-50e4-ae76-7f8c2107aaac" name="車全体の重さ [g]" value="137.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="a5335a8d-dc1f-5ce7-912a-e97766c093d5" name="電池電圧 満充電 [V]" value="2.84"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="08d15914-cc68-540a-af25-d1aabb03962f" name="電池電圧 残り少ない [V]" value="2.45"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="f11d70bf-5c70-5fb8-9e8f-5734001139f0" name="計算で引く電圧 [V]" value="0.14"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="4fed051f-40cd-54d1-b54c-83fbbc037052" name="電池の内部抵抗 [ohm]" value="0.25"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="63834d3a-746f-57c3-b19b-d1a2fe4a7ae8" name="吸引力 [車重の倍数]" value="0.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="2536b3fc-9e78-55ec-9d6c-c628a0f525ca" name="電圧あたりの加速 137 g のとき [m/s2/V]" value="2.9"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="d3288e2c-c511-5ed2-9f1e-4aabdde17b37" name="V_RAMP 登り口の上限 [m/s]" value="3.8"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="afdcb94c-d206-5463-bbc9-580fefbd6b8f" name="V_OUT 外側カーブの上限 [m/s]" value="4.09"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="e2b69911-46a0-5f57-af29-22472bec48ca" name="V_X 交差の上限 [m/s]" value="4.74"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="a43c06bd-fdbd-51c6-82d9-f8ecb48d8e2e" name="V_IN 内側カーブの上限 [m/s]" value="3.77"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="95165329-9e9e-51e4-8d33-805f6301e04e" name="BRAKE_S 登り口ブレーキ [s]" value="0.19"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="2cb68ab1-a580-57b4-9eb3-1b5d5c1c6244" name="GAIN 補正の強さ" value="2.38"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="2d3ce4e5-99e7-5915-8e18-affdcaaac904" name="V_TARGET 出力の上限 [V]（0 = なし）" value="0.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="2f29a1b4-ea82-5987-9351-42347ad81ad0" value="7.16" name="結果 5 周 満充電 [s]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="3f8aa9da-32e4-5cb2-93d9-49708f2ec595" value="7.56" name="結果 5 周 残り少ない [s]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="e6a46e72-ed60-5572-ab67-7b63d29225e3" value="97.5" name="結果 完走率 満充電 [%]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="5c04b4a4-c901-5326-92e2-14396f3cd45e" value="97.5" name="結果 完走率 残り少ない [%]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="3a1ef338-fb4e-518c-ba83-d6a2dc1f8af4" value="NG 5 周 7.16 秒（満充電）" name="R1 の判定：今の車体（調整した設定）"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="2a6ff547-5c4f-51d9-ad5f-7aaa816dc503" value="OK 完走 97.5%（満充電）" name="R2 の判定：今の車体（調整した設定）"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="cdad033b-c382-5d48-a8f9-430599b89863" value="OK 完走 97.5% / 97.5%（満充電 / 残り少ない）" name="R3 の判定：今の車体（調整した設定）"/>
+        </ownedPropertyValueGroups>
+        <ownedPropertyValueGroups xsi:type="org.polarsys.capella.core.data.capellacore:PropertyValueGroup" id="77dc9d2c-f4ea-5ac1-a0f5-a0ef6b3ec01c" name="LiPo + 吸引">
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="a90364ed-3e82-5eae-8bda-455d9f58eefc" name="車全体の重さ [g]" value="127.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="489c6a7c-f717-567e-90ed-430506b20b98" name="電池電圧 満充電 [V]" value="4.1"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="03ae628f-84cd-501b-a30f-33373cc48f3b" name="電池電圧 残り少ない [V]" value="3.65"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="a1bc9b04-e66b-5f84-8726-e204da12646c" name="計算で引く電圧 [V]" value="0.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="927c631e-b190-5e3a-8aff-3fda9a42d18d" name="電池の内部抵抗 [ohm]" value="0.1"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="f2034be7-3596-510a-a563-761d345c0c82" name="吸引力 [車重の倍数]" value="1.0"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="6e6e9787-85ae-5d92-816c-d9c150b35ee3" name="電圧あたりの加速 137 g のとき [m/s2/V]" value="3.7"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="97f7ee41-4895-5477-b5b0-73a32a9f27d4" name="V_RAMP 登り口の上限 [m/s]" value="3.67"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="ceb1549b-b452-59e5-93da-f5b1535d3349" name="V_OUT 外側カーブの上限 [m/s]" value="4.14"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="88f92ccb-56d6-581c-add1-495e5bbdc222" name="V_X 交差の上限 [m/s]" value="4.07"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="4bc3553f-a6ab-5693-a7c2-65fbbb299b8f" name="V_IN 内側カーブの上限 [m/s]" value="4.2"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="2c4318f8-ee45-5c2d-aa52-98892f5f6dbb" name="BRAKE_S 登り口ブレーキ [s]" value="0.2"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="b638189a-0294-5fc5-bef2-4c43fe095a18" name="GAIN 補正の強さ" value="1.23"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="b37ff255-32c7-5f3b-bdb3-605bb564d9ee" name="V_TARGET 出力の上限 [V]（0 = なし）" value="2.37"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="fa31f30c-d614-5027-9d0a-7b3940da1ce0" value="6.88" name="結果 5 周 満充電 [s]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="e52a3ee4-9a19-5f5c-b354-06346d16e04b" value="6.9" name="結果 5 周 残り少ない [s]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="eee3852c-63a4-5436-a312-8bba61232f22" value="98.3" name="結果 完走率 満充電 [%]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:FloatPropertyValue" id="1737c458-eb78-5e9e-99df-5f437cb7a001" value="95.0" name="結果 完走率 残り少ない [%]"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="8f623fad-c97f-5e54-b310-f4a2de76cd47" value="OK 5 周 6.88 秒（満充電）" name="R1 の判定：LiPo + 吸引"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="d591d422-ea74-50de-9e8c-9078ec9e91e9" value="OK 完走 98.3%（満充電）" name="R2 の判定：LiPo + 吸引"/>
+          <ownedPropertyValues xsi:type="org.polarsys.capella.core.data.capellacore:StringPropertyValue" id="42ac459b-d9c4-5297-b6c1-f9797a4ce66d" value="OK 完走 98.3% / 95.0%（満充電 / 残り少ない）" name="R3 の判定：LiPo + 吸引"/>
+        </ownedPropertyValueGroups>
+      </ownedPropertyValuePkgs>
+      <ownedLogicalArchitectureRealizations xsi:type="org.polarsys.capella.core.data.pa:LogicalArchitectureRealization" id="c0714a91-eeff-5870-8bf6-8a0a0cc74b17" targetElement="#8a9c2f31-60a2-56ce-ae34-52a87ac53657" sourceElement="#add34d90-aac4-5b5f-bec7-bca49ffa30c7"/>
+    </ownedArchitectures>
+    <ownedArchitectures xsi:type="org.polarsys.capella.core.data.epbs:EPBSArchitecture" id="8ee75996-b8aa-5f13-9138-de1356281549" name="EPBS Architecture">
+      <ownedAbstractCapabilityPkg xsi:type="org.polarsys.capella.core.data.la:CapabilityRealizationPkg" id="7626d83a-e1c0-571d-ad56-9fdde7cbd1aa" name="Capabilities"/>
+      <ownedConfigurationItemPkg xsi:type="org.polarsys.capella.core.data.epbs:ConfigurationItemPkg" id="dd30ea57-d408-5506-9822-0843479734c2" name="Structure">
+        <ownedConfigurationItems xsi:type="org.polarsys.capella.core.data.epbs:ConfigurationItem" id="7627ecb0-7916-5eaa-91cc-9c83e07132ad" name="System" kind="SystemCI"/>
+        <ownedParts xsi:type="org.polarsys.capella.core.data.cs:Part" id="79acb4c8-4f8b-56ce-8b06-8462c384ff5b" name="System" abstractType="#7627ecb0-7916-5eaa-91cc-9c83e07132ad"/>
+      </ownedConfigurationItemPkg>
+      <ownedPhysicalArchitectureRealizations xsi:type="org.polarsys.capella.core.data.epbs:PhysicalArchitectureRealization" id="5c690fd3-8fed-5a6f-8385-bbfed0c76489" targetElement="#add34d90-aac4-5b5f-bec7-bca49ffa30c7" sourceElement="#8ee75996-b8aa-5f13-9138-de1356281549"/>
+    </ownedArchitectures>
+  </ownedModelRoots>
+</org.polarsys.capella.core.data.capellamodeller:Project>
