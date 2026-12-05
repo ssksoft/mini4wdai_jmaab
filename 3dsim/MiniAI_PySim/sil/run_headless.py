@@ -30,6 +30,9 @@ except Exception:
     pass
 
 
+SUCTION_CRR = 0.03                                              # extra rolling drag per suction force (assumed, not measured)
+
+
 class SetupError(RuntimeError):
     pass
 
@@ -75,6 +78,8 @@ def main(argv=None):
     ap.add_argument("--battery", default="nimh2", choices=sorted(sil_core.BATTERIES))
     ap.add_argument("--motor", default="standard", choices=sorted(sil_core.MOTORS))
     ap.add_argument("--mass", type=float, default=0.135, help="car mass incl. XIAO + driver board [kg]")
+    ap.add_argument("--design", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a car design value of m4wd_mj.DEFAULT_DESIGN, e.g. com_dz=-0.010 (repeatable)")
     ap.add_argument("--imu-axes", default="x,y,z", help="sensor x,y,z = body axis (x fwd, y left, z up), e.g. -y,x,z")
     ap.add_argument("--no-noise", action="store_true", help="ideal IMU (no noise / offsets)")
     ap.add_argument("--seed", type=int, default=0)
@@ -110,7 +115,11 @@ def main(argv=None):
         car.boot(seq)
     t_boot = car.t
 
-    m, ds = MJ.build_model(dict(mass=a.mass))
+    design = parse_params(a.design)
+    unknown = sorted(set(design) - set(MJ.DEFAULT_DESIGN))
+    if unknown:
+        raise SetupError("--design にない変数です: %s" % ", ".join(unknown))
+    m, ds = MJ.build_model(dict(design, mass=a.mass))
     d = mujoco.MjData(m)
     bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "car")
     mujoco.mj_forward(m, d)
@@ -123,6 +132,7 @@ def main(argv=None):
     import replay_headless as RP
     rec = RP.Recorder(DT)
     wall0 = time.time()
+    mu0 = car.mu
     try:
         while outcome is None:
             Rb = d.xmat[bid].reshape(3, 3)
@@ -132,11 +142,21 @@ def main(argv=None):
             start = loc + u * 0.025
             dist = mujoco.mj_ray(m, d, start, -u, None, 1, bid, ray_geom)
             grounded = 0 <= dist <= 0.035
+            # suction fan (--design downforce=, x weight): only on flat track, fades out when the floor lifts 3 mm off it
+            suck = 0.0
+            if ds["downforce"] > 0.0:
+                if grounded and abs(f[2]) < 0.03:
+                    suck = ds["downforce"] * min(1.0, max(0.0, 1.0 - (dist - 0.026) / 0.003))     # 0.026: at rest
+                car.mu = mu0 * (1.0 + suck)
             acc = car.step(DT, Rb.tolist(), vel.tolist(), vf, grounded)
             d.qfrc_applied[:] = 0.0
+            if suck > 0.0:
+                Fs = suck * a.mass * G
+                mujoco.mj_applyFT(m, d, -u * Fs - f * SUCTION_CRR * Fs * min(1.0, max(0.0, vf) / 0.05), np.zeros(3),
+                                  d.xipos[bid], bid, d.qfrc_applied)
             if grounded:
                 mujoco.mj_applyFT(m, d, f * acc * a.mass, np.zeros(3), d.xipos[bid], bid, d.qfrc_applied)
-                fmax = ds["mu_tire"] * a.mass * G * 0.5
+                fmax = ds["mu_tire"] * a.mass * G * 0.5 * (1.0 + suck)
                 wv = Rb @ w
                 for ax in (0.04, -0.04):                          # per-axle tyre side grip (UE formula)
                     p = loc + f * ax + u * 0.012

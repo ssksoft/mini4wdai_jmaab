@@ -1,0 +1,59 @@
+# System model (mbse/capella) on every pull request to main:
+#   1. the committed Capella models are what build_model.py gives (fails if not)
+#   2. requirements R1-R3 for every design option, by simulation (shown in the summary, never fails: R1 is not met yet)
+#   3. real runs added in the pull request against the model and a simulation of each run (shown, warns on a large gap)
+# Capella itself is not installed here; its own validation runs on a PC (see mbse/capella/build_model.py).
+name: mbse
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["mbse/**", "optimize_running/**", "3dsim/MiniAI_PySim/controllers/real_v4.py", "3dsim/MiniAI_PySim/sil/**",
+            "3dsim/mini4wd_course/mjsim/**", ".github/workflows/mbse.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mbse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0        # to find the run records added in this pull request
+      - name: Fetch only the course FBX from LFS (about 0.7 MB)
+        run: git lfs pull --include "3dsim/mini4wd_course/fbx/*"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r 3dsim/MiniAI_PySim/requirements-headless.txt
+
+      - name: Models match the tables
+        run: python mbse/capella/build_model.py --check
+
+      - name: Requirements by simulation
+        run: |
+          echo "## 要求の判定（シミュレーション、各条件 40 回）" >> "$GITHUB_STEP_SUMMARY"
+          for m in Mini4WDAI Mini4WDAI_LiPoFan; do
+            echo "### $m" >> "$GITHUB_STEP_SUMMARY"
+            python mbse/capella/run_sim.py --model "$m" --runs 40 | tee out.txt
+            { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Real runs added in this pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          runs=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'optimize_running/Mini4AI_fastest_*.csv')
+          echo "## 実走の照合" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$runs" ]; then echo "追加された走行記録はありません。" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          python mbse/capella/real_link.py check $runs | tee out.txt
+          { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -qE "不一致|範囲外|← 大きい" out.txt; then
+            echo "::warning::実走がモデルとずれています（詳細はこのジョブの Summary）"
+          fi

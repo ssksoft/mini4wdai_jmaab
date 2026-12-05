@@ -119,6 +119,7 @@ def analyze(path, run_s=None):
     elif run_s is not None and t[-1] < WAIT_S + run_s - 0.2:
         end_reason, end_t = "early_stop", float(t[-1])
 
+    ramps = [e["t"] for e in events if e["mode"] == "BRAKE"]
     ok_laps = [x for x, tb in zip(laps, np.cumsum(laps) + (t_run0 or 0)) if tb <= end_t]
     res = {
         "file": os.path.basename(path),
@@ -133,6 +134,8 @@ def analyze(path, run_s=None):
         "best_lap_s": min(ok_laps[1:]) if len(ok_laps) > 1 else (ok_laps[0] if ok_laps else None),
         "heading_end_deg": round(float(psi[t <= end_t][-1])) if (t <= end_t).any() else 0,
         "brakes": events,
+        # 登り口から次の登り口まで（2 周分）。区切りがはっきりしているので、速さの比較はこれが正確
+        "two_laps_s": [round(b - a, 2) for a, b in zip(ramps, ramps[1:]) if b <= end_t],
         "max_shock_g": round(float(np.max(np.abs(a[:, 2] - 1.0))), 1),
     }
     return res
@@ -143,8 +146,28 @@ def text(r):
              f"  傾き roll {r['tilt_deg']['roll']}° pitch {r['tilt_deg']['pitch']}°",
              f"  終わり方: {r['end']}（{r['end_t']} s、向き {r['heading_end_deg']}°）  最大衝撃 {r['max_shock_g']} g",
              f"  周の時間 [s]: {r['laps_s']}  （1 周目は発進を含む。最速 {r['best_lap_s']}）",
+             f"  登り口から次の登り口まで（2 周分）[s]: {r['two_laps_s']}  ← 速さの比較はこちら",
              "  ブレーキ: " + (", ".join(f"{e['t']}s {e['mode']} {e['heading']}°" for e in r["brakes"]) or "なし")]
+    if r["params"]:
+        lines.append(f"  設定: {r['params']}")
     return "\n".join(lines)
+
+
+def params_text(csv_path):
+    """runFastest が CSV の横に残した設定（_params.json）を 1 行にする。なければ空"""
+    p = os.path.splitext(csv_path)[0] + "_params.json"
+    if not os.path.exists(p):
+        return ""
+    with open(p, encoding="utf-8") as fh:
+        s = json.load(fh)
+    return (", ".join(f"{k}={v}" for k, v in s["changed"].items()) or "既定値") + f"（停止: {s['stop_reason']}）"
+
+
+def rest_voltage(csv_path):
+    """走り出す前（モード 1）の電池電圧の平均 [V]。記録がなければ None"""
+    with open(csv_path, encoding="utf-8-sig") as fh:
+        v = [float(x["vbat_V"]) for x in csv.DictReader(fh) if x.get("vbat_V") not in (None, "", "NaN") and float(x["mode"] or 0) == 1]
+    return round(sum(v) / len(v), 2) if v else None
 
 
 def append(path, r):
@@ -157,7 +180,7 @@ def append(path, r):
         w.writerow([r["file"], r["run_s"], r["end"], r["end_t"], len(r["laps_s"]), " ".join(map(str, r["laps_s"])),
                     r["best_lap_s"], sum(e["mode"] == "BRAKE" for e in r["brakes"]),
                     sum(e["mode"] == "EARLY" for e in r["brakes"]), r["missing"], r["dt_ms"],
-                    r["tilt_deg"]["roll"], r["tilt_deg"]["pitch"], "", ""])
+                    r["tilt_deg"]["roll"], r["tilt_deg"]["pitch"], r["params"], ""])
 
 
 def main(argv=None):
@@ -171,6 +194,10 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     for p in a.csv:
         r = analyze(p, a.run_s)
+        r["params"] = params_text(p)
+        r["rest_V"] = rest_voltage(p)
+        if r["rest_V"]:                                 # 電池の残量で速さが変わるので、設定と一緒に残す
+            r["params"] = (r["params"] + " " if r["params"] else "") + f"静止 {r['rest_V']} V"
         print(json.dumps(r, ensure_ascii=False) if a.json else text(r))
         if a.append:
             append(a.append, r)

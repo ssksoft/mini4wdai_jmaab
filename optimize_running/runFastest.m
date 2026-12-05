@@ -1,9 +1,18 @@
-function T = runFastest(runS)
+function T = runFastest(runS, varargin)
 %RUNFASTEST  最速制御（optimize_running.ino）で走らせ、終わったら IMU データを受け取る（MATLAB R2025b）
 %
 %   runFastest          10 秒走行
 %   runFastest(20)      20 秒走行（最大 37 秒）
 %   T = runFastest(...) 受け取ったデータを table で返す（CSV にも保存）
+%
+%   設定を変えて走る（ファームウェアの書き込みは不要）
+%     runFastest(10, BRAKE_S=0.10, LEAD_DEG=20)
+%       書かなかった設定は、毎回 optimize_running.ino の PARAMS の表にある既定値に戻る（前回の値は残らない）。
+%       車から読み返した値が違えば走らない。使った設定は CSV と同じ名前の _params.json に残る。
+%     runFastest(0)                 走らせずに、設定の一覧だけ表示
+%     runFastest(0, BRAKE_S=0.10)   走らせずに、その設定を車が受け付けるか確かめる
+%     区間ごとの出力：runFastest(10, SEG1_FROM=600, SEG1_TO=700, SEG1_DUTY=0.8)
+%       登り口を 0、スタートを 548 とした向き [deg]（0〜720）が 600〜700 の間だけ出力 0.8
 %
 %   流れ：接続 → 走行開始を指示 → 車は 2 秒ブレーキで静止（ジャイロのゼロ点測定）→ runS 秒、最速制御で走行
 %         → ショートブレーキで停止 → 0.5 秒後に記録終了 → 一気に転送 → CSV 保存とグラフ
@@ -11,16 +20,18 @@ function T = runFastest(runS)
 %
 %   記録の中身（200 Hz）：時刻、ジャイロ・加速度（車体の軸：x 前、y 左、z 上）、デューティ、制御のモード、電池電圧
 %     モード 1 静止(WAIT) 2 走行(RUN) 3 手前ブレーキ(EARLY) 4 登り口ブレーキ(BRAKE) 5 ブレーキ後(AFTER) 6 停止(STOP)
+%     スタート位置へ戻っている間は +8（10〜13）。戻らせないときは runFastest(10, HOME_V=0)
 %
-%   IMU の向きの確かめ方（最初の 1 回は必ず見てください。違えば .ino の BODY_FROM_SENSOR を直す）
+%   IMU の向きの確かめ方（最初の 1 回は必ず見てください。違えば IMU_ROT_DEG を変える）
 %     ・静止中：az が約 +1 g（ax, ay は約 0）            → z が上
 %     ・走り出した瞬間：ax がプラス                       → x が前
 %     ・右回りのコースのカーブ：gz がマイナス             → z の回る向き
 %     ・レーンチェンジの登り口：gy がマイナスに大きく振れる → 機首上げの向き（ここでモード 4 になるのが正常）
 
-arguments
-    runS (1,1) double {mustBePositive, mustBeLessThanOrEqual(runS, 37)} = 10
-end
+if nargin < 1, runS = 10; end
+validateattributes(runS, {'numeric'}, {'scalar', 'real', 'nonnegative', '<=', 37}, 'runFastest', 'runS');
+runS = double(runS);
+[setIds, setValues] = parseSettings(varargin);      % 名前の間違いは、接続する前に知らせる
 
 CMD_RUN_START    = 7;
 CMD_RUN_STOP     = 8;
@@ -31,7 +42,8 @@ TAIL_S           = 0.5;      % .ino の RUN_TAIL_MS と同じ
 MAX_SAMPLES      = 8000;     % .ino の IMU_LOG_CAP と同じ
 
 global MINI4AI_RX
-MINI4AI_RX = struct('packets', {cell(1, MAX_SAMPLES)}, 'meta', [], 'done', false, 'received', 0);
+MINI4AI_RX = struct('packets', {cell(1, MAX_SAMPLES)}, 'meta', [], 'done', false, 'received', 0, ...
+    'params', nan(1, numel(paramNames())), 'paramInfo', []);
 
 % ---- 接続
 fprintf("接続しています...\n");
@@ -58,7 +70,22 @@ end
 % 受信の準備（購読は 1 回だけ。購読し直すと同じパケットが二重に届くことがある）
 subscribe(chars.bulk);
 chars.bulk.DataAvailableFcn = @mini4aiOnData;
-cleaner = onCleanup(@() finish(chars));   % Ctrl+C や エラーでも、停止コマンドと後片付けをする
+cleaner = onCleanup(@() finish(chars, b));   % Ctrl+C や エラーでも、停止コマンドと後片付けをする
+                                             % b も渡す：渡さないと先に接続が消えて、停止を送れない
+
+% ---- 設定を送り、読み返して確かめる
+values = applySettings(chars, setIds, setValues);
+names = paramNames();
+if isempty(setIds)
+    fprintf("設定：すべて既定値\n");
+else
+    fprintf("設定：%s（ほかは既定値）\n", join(names(setIds) + "=" + string(setValues), ", "));
+end
+if runS == 0
+    T = table(names', values', 'VariableNames', {'name', 'value'});
+    if nargout == 0, disp(T); clear T; end
+    return;
+end
 
 % ---- 走行開始
 runMs = round(runS * 1000);
@@ -70,6 +97,7 @@ fprintf("走行開始を指示しました：%.0f 秒静止（触らないでく
 % ---- 記録終了を待つ（終わると車がメタデータを自動で送ってくる）
 t0 = tic;
 limitS = WAIT_S + runS + TAIL_S + 10;
+if values(names == "HOME_V") > 0, limitS = limitS + values(names == "HOME_MAX_S"); end     % スタート位置へ戻る時間
 lastShown = -1;
 while isempty(MINI4AI_RX.meta)
     pause(0.1);
@@ -78,6 +106,8 @@ while isempty(MINI4AI_RX.meta)
         lastShown = floor(el);
         if el < WAIT_S,                fprintf("  静止中（ゼロ点測定）%d s\n", lastShown);
         elseif el < WAIT_S + runS,     fprintf("  走行中 %d s\n", lastShown);
+        elseif values(names == "HOME_V") > 0 && el > WAIT_S + runS + TAIL_S
+            fprintf("  スタート位置へ戻っています %d s\n", lastShown);
         end
     end
     if el > limitS
@@ -86,9 +116,7 @@ while isempty(MINI4AI_RX.meta)
 end
 meta = MINI4AI_RX.meta;
 fprintf("停止しました。サンプル %d 個（%d Hz）\n", meta.imuCount, meta.sampleHz);
-if meta.protocolVersion < 3
-    error("車のファームウェアが optimize_running.ino ではありません（プロトコル %d）。", meta.protocolVersion);
-end
+fprintf("止まった理由：%s\n", stopName(meta.stopReason));
 if meta.imuCount == 0
     error("データがありません。");
 end
@@ -135,8 +163,9 @@ T.Properties.UserData = struct('run_s', runS);
 filename = "Mini4AI_fastest_" + string(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) + sprintf("_run%.0fs.csv", runS);
 writetable(T, filename);
 fprintf("保存しました: %s\n", filename);
+saveSettings(replace(filename, ".csv", "_params.json"), names, values, setIds, meta.stopReason);
 if max(T.time_s) < WAIT_S + runS - 0.2
-    fprintf("予定より早く止まりました（%.1f 秒。転覆して止まった、または停止コマンド）。\n", max(T.time_s));
+    fprintf("予定より早く止まりました（%.1f 秒）。\n", max(T.time_s));
 end
 fprintf("実際の記録間隔 %.1f ms（%.0f Hz）\n", 1000 * median(diff(T.time_s), 'omitnan'), 1 / median(diff(T.time_s), 'omitnan'));
 nBrake = sum(diff([0; T.mode == 4]) == 1);
@@ -195,7 +224,14 @@ function mini4aiOnData(src, ~)
     marker = leU16(p, 1);
     if marker == hex2dec('FFFE') && numel(p) >= 16          % メタデータ
         MINI4AI_RX.meta = struct('imuCount', double(leU16(p, 4)), 'overflowCount', double(leU16(p, 6)), ...
-                                 'protocolVersion', double(p(10)), 'sampleHz', double(leU32(p, 13)));
+                                 'protocolVersion', double(p(10)), 'stopReason', double(p(3)), 'sampleHz', double(leU32(p, 13)));
+    elseif marker == hex2dec('FFFD')                        % 設定の読み返し
+        if p(3) == 255 && numel(p) >= 8
+            MINI4AI_RX.paramInfo = struct('count', double(p(4)), 'hash', double(leU32(p, 5)));
+        else
+            v = double(typecast(uint8(p(4:end)), 'single'));
+            MINI4AI_RX.params(double(p(3)) + (1:numel(v))) = v;
+        end
     elseif marker == hex2dec('FFFF')                        % 転送の終わり
         MINI4AI_RX.done = true;
     elseif (numel(p) == 19 && p(3) == 2) || (numel(p) == 20 && p(3) == 3)                      % サンプル
@@ -208,10 +244,98 @@ function mini4aiOnData(src, ~)
 end
 
 % 終了時（正常・Ctrl+C・エラーのどれでも）：車を止めて、受信を片付ける
-function finish(chars)
-    try, write(chars.cmd, uint8(8), "uint8"); catch, end    % CMD_RUN_STOP（止まっていれば何もしない）
+function finish(chars, b) %#ok<INUSD>
+    try
+        write(chars.cmd, uint8(8), "uint8");              % CMD_RUN_STOP（止まっていれば何もしない）
+    catch
+        warning("車に停止を送れませんでした。走っていれば、手で止めてください。");
+    end
     try, chars.bulk.DataAvailableFcn = []; catch, end
     try, unsubscribe(chars.bulk); catch, end
+end
+
+%% ============================================================
+%  設定（BLE で送る制御の数値）
+%  ============================================================
+% optimize_running.ino の PARAMS の表と同じ順（違えば照合で止まる）
+function names = paramNames()
+    names = ["RUN_DUTY", "BRAKE_DUTY", "BRAKE_S", "CLIMB_DPS", "REARM_S", "LEAD_DEG", "EARLY_S", "WINDOW_DEG", ...
+             "LAUNCH_IGNORE_S", "FIRST_RAMP_DEG", "FIRST_WINDOW_DEG", "RAMP_PERIOD_DEG", "STUCK_S", "STUCK_DEG", ...
+             "V_TARGET", "V_CUTOFF", "IMU_ROT_DEG", ...
+             "SPEED_CTRL", "V_RAMP", "V_MAX", "CAP_DUTY", "A_BRAKE", "MARGIN_DEG", "ZONE_DEG", "RADIUS", "TAU_S", ...
+             "HOME_V", "HOME_DELAY_S", "HOME_MAX_S", ...
+             "V_OUT", "V_X", "V_IN", "GAIN", "R_OUT", "R_IN", "K_MOTOR", "KAPPA", "DRAG", "LEARN"];
+    for k = 1:8
+        names = [names, "SEG" + k + ["_FROM", "_TO", "_DUTY"]]; %#ok<AGROW>
+    end
+end
+
+function h = paramHash(names)
+    h = 0;
+    for c = double(char(join(names, ",") + ",")), h = mod(h * 31 + c, 2^32); end
+end
+
+function [ids, values] = parseSettings(args)
+    if mod(numel(args), 2) ~= 0, error("設定は BRAKE_S=0.10 のように、名前と値の組で書いてください。"); end
+    names = paramNames();
+    ids = zeros(1, 0); values = zeros(1, 0);
+    for k = 1:2:numel(args)
+        id = find(names == string(args{k}));
+        if isempty(id), error("設定 %s はありません。使える名前：%s", string(args{k}), join(names, ", ")); end
+        if any(ids == id), error("設定 %s が 2 回書かれています。", names(id)); end
+        validateattributes(args{k+1}, {'numeric'}, {'scalar', 'real', 'finite'}, 'runFastest', char(names(id)));
+        ids(end+1) = id; values(end+1) = double(args{k+1}); %#ok<AGROW>
+    end
+end
+
+% 既定値に戻す → 指定された設定を送る → 全部読み返して照合する。違えばエラー（走らない）
+function got = applySettings(chars, ids, values)
+    global MINI4AI_RX
+    CMD_PARAM_SET = 9; CMD_PARAM_RESET = 10; CMD_PARAM_GET = 11;
+    names = paramNames();
+    write(chars.cmd, uint8(CMD_PARAM_RESET), "uint8");
+    for k = 1:numel(ids)
+        write(chars.cmd, [uint8([CMD_PARAM_SET, ids(k) - 1]), typecast(single(values(k)), 'uint8')], "uint8");
+    end
+    MINI4AI_RX.params(:) = NaN; MINI4AI_RX.paramInfo = [];
+    for attempt = 1:3
+        if isempty(MINI4AI_RX.paramInfo), write(chars.cmd, uint8([CMD_PARAM_GET, 255]), "uint8"); end
+        for first = 0:4:numel(names) - 1
+            if any(isnan(MINI4AI_RX.params(first + 1:min(first + 4, numel(names)))))
+                write(chars.cmd, uint8([CMD_PARAM_GET, first]), "uint8");
+            end
+        end
+        t = tic;
+        while toc(t) < 2 && (isempty(MINI4AI_RX.paramInfo) || any(isnan(MINI4AI_RX.params))), pause(0.05); end
+        if ~isempty(MINI4AI_RX.paramInfo) && ~any(isnan(MINI4AI_RX.params)), break; end
+    end
+    info = MINI4AI_RX.paramInfo; got = MINI4AI_RX.params;
+    if isempty(info)
+        error("車が設定の読み返しに答えません。ファームウェアが古い可能性があります（optimize_running.ino を書き込んでください）。走らせていません。");
+    end
+    if info.count ~= numel(names) || info.hash ~= paramHash(names)
+        error("車と runFastest.m で設定の一覧が違います。optimize_running.ino と runFastest.m の版をそろえてください。走らせていません。");
+    end
+    if any(isnan(got)), error("設定を最後まで読み返せませんでした。もう一度実行してください。走らせていません。"); end
+    bad = ids(single(got(ids)) ~= single(values));
+    if ~isempty(bad)
+        error("車が受け付けなかった設定：%s（範囲は optimize_running.ino の PARAMS の表）。走らせていません。", join(names(bad), ", "));
+    end
+end
+
+function saveSettings(file, names, values, setIds, stopReason)
+    s = struct('changed', struct(), 'all', struct(), 'stop_reason', stopName(stopReason));
+    for k = 1:numel(names)
+        v = str2double(sprintf('%.6g', values(k)));       % float32 の端数（0.119999997）を丸める
+        s.all.(names(k)) = v;
+        if any(setIds == k), s.changed.(names(k)) = v; end
+    end
+    writelines(jsonencode(s, PrettyPrint=true), file);
+end
+
+function s = stopName(v)
+    names = ["不明", "時間どおり", "動けなくなった", "転覆", "停止コマンド", "電池の電圧低下", "記録がいっぱい", "スタート位置に戻った", "戻り切れず途中で停止"];
+    if v >= 0 && v < numel(names), s = names(v + 1); else, s = "不明(" + v + ")"; end
 end
 
 %% ============================================================
@@ -239,7 +363,7 @@ function plotImuTable(T, waitS, runS)
     ylabel("Accel [g]"); legend("ax", "ay", "az");
     ax3 = subplot(3,1,3);
     yyaxis left;  plot(T.time_s, T.duty, 'LineWidth', 1); ylabel("Duty"); ylim([-0.05 1.05]);
-    yyaxis right; stairs(T.time_s, T.mode); ylabel("Mode"); ylim([0.5 6.5]);
+    yyaxis right; stairs(T.time_s, mod(T.mode, 8)); ylabel("Mode"); ylim([0.5 6.5]);
     yticks(1:6); yticklabels(["静止", "走行", "手前ブレーキ", "登り口ブレーキ", "ブレーキ後", "停止"]);
     grid on; xlabel("Time [s]");
     linkaxes([ax1 ax2 ax3], 'x');

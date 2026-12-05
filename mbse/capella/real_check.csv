@@ -1,0 +1,4 @@
+﻿checked,run,model,case,settings,rest_V,battery,real_two_laps_s,sim_two_laps_s,gap_pct,sim_finished,sim_runs
+2026-12-05 17:37,Mini4AI_fastest_20261204_213045_run10s.csv,Mini4WDAI,now,一致,2.67,範囲内,2.77,2.759,0.4,23,24
+2026-12-05 17:37,Mini4AI_fastest_20261204_213650_run10s.csv,Mini4WDAI,now,V_OUT 車 4.6 / モデル 4.2; V_X 車 4.6 / モデル 4.4,2.64,範囲内,2.71,2.722,-0.4,21,24
+2026-12-05 17:37,Mini4AI_fastest_20261204_214145_run10s.csv,Mini4WDAI,now,V_OUT 車 4.6 / モデル 4.2; V_X 車 4.6 / モデル 4.4; V_IN 車 4 / モデル 3.8,2.63,範囲内,2.66,2.695,-1.3,22,24
