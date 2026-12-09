@@ -43,7 +43,7 @@ MAX_SAMPLES      = 8000;     % .ino の IMU_LOG_CAP と同じ
 
 global MINI4AI_RX
 MINI4AI_RX = struct('packets', {cell(1, MAX_SAMPLES)}, 'meta', [], 'done', false, 'received', 0, ...
-    'params', nan(1, numel(paramNames())), 'paramInfo', []);
+    'params', nan(1, numel(paramNames())), 'paramInfo', [], 'notices', 0, 'perNotice', 1);
 
 % ---- 接続
 fprintf("接続しています...\n");
@@ -121,32 +121,37 @@ if meta.imuCount == 0
     error("データがありません。");
 end
 
-% ---- 一気に転送
+% ---- 一気に転送（プロトコル 6 以降の車は、1 回の通知にサンプルをまとめて送ってくる）
 fprintf("転送しています...\n");
 t1 = tic;
+MINI4AI_RX.done = false; MINI4AI_RX.notices = 0;
 write(chars.cmd, uint8(CMD_STREAM_START), "uint8");
-lastCount = -1; stillSince = tic;
-while ~MINI4AI_RX.done
-    pause(0.1);
-    if MINI4AI_RX.received ~= lastCount
-        lastCount = MINI4AI_RX.received; stillSince = tic;
-    elseif toc(stillSince) > 3          % 3 秒届かなければ、届いた分で打ち切って再要求に回す
-        break;
-    end
-end
+waitStream(1.5);                          % 1.5 秒届かなければ、届いた分で打ち切って再要求に回す
+tStream = toc(t1);
 
-% ---- 取りこぼしを 1 サンプルずつ再要求（最大 3 巡）
+% ---- 取りこぼしを再要求（最大 3 巡）。プロトコル 6 以降は抜けた範囲ごと、それより前は 1 サンプルずつ
 for pass = 1:3
     missing = find(cellfun(@isempty, MINI4AI_RX.packets(1:meta.imuCount))) - 1;
     if isempty(missing), break; end
     fprintf("  取りこぼし %d 個を再要求（%d 回目）\n", numel(missing), pass);
-    for seq = missing
-        write(chars.cmd, uint8([CMD_LOG_GET, mod(seq, 256), floor(seq / 256)]), "uint8");
+    if meta.protocolVersion >= 6
+        cut = [0, find(diff(missing) > 1), numel(missing)];
+        for k = 1:numel(cut) - 1
+            s0 = missing(cut(k) + 1); e0 = missing(cut(k + 1)) + 1;          % 終わりは含まない
+            MINI4AI_RX.done = false;
+            write(chars.cmd, uint8([CMD_STREAM_START, mod(s0, 256), floor(s0 / 256), mod(e0, 256), floor(e0 / 256)]), "uint8");
+            waitStream(1.0);
+        end
+    else
+        for seq = missing
+            write(chars.cmd, uint8([CMD_LOG_GET, mod(seq, 256), floor(seq / 256)]), "uint8");
+        end
+        pause(1.0);
     end
-    pause(1.0);
 end
 missing = find(cellfun(@isempty, MINI4AI_RX.packets(1:meta.imuCount)));
-fprintf("転送完了 %.1f 秒（受信 %d / %d）\n", toc(t1), meta.imuCount - numel(missing), meta.imuCount);
+fprintf("転送完了 %.1f 秒（受信 %d / %d、通知 %d 回、1 回に最大 %d サンプル、再要求を除く %.1f 秒）\n", toc(t1), ...
+    meta.imuCount - numel(missing), meta.imuCount, MINI4AI_RX.notices, MINI4AI_RX.perNotice, tStream);
 if ~isempty(missing)
     warning("%d 個のサンプルを受け取れませんでした（NaN にしています）。", numel(missing));
 end
@@ -211,6 +216,20 @@ function b = connectMini4ai()
     error("3 回試しましたが接続できませんでした。");
 end
 
+% 転送の終わりの知らせが来るまで待つ。quietS 秒サンプルが届かなければ打ち切る
+function waitStream(quietS)
+    global MINI4AI_RX
+    lastCount = -1; stillSince = tic;
+    while ~MINI4AI_RX.done
+        pause(0.05);
+        if MINI4AI_RX.received ~= lastCount
+            lastCount = MINI4AI_RX.received; stillSince = tic;
+        elseif toc(stillSince) > quietS
+            break;
+        end
+    end
+end
+
 function s = statusName(v)
     names = ["ERROR", "記録中", "転送準備完了", "転送中", "走行指示待ち"];
     if v >= 0 && v < numel(names), s = names(v + 1); else, s = "不明(" + v + ")"; end
@@ -234,12 +253,27 @@ function mini4aiOnData(src, ~)
         end
     elseif marker == hex2dec('FFFF')                        % 転送の終わり
         MINI4AI_RX.done = true;
-    elseif (numel(p) == 19 && p(3) == 2) || (numel(p) == 20 && p(3) == 3)                      % サンプル
-        idx = double(marker) + 1;
-        if idx <= numel(MINI4AI_RX.packets)
-            if isempty(MINI4AI_RX.packets{idx}), MINI4AI_RX.received = MINI4AI_RX.received + 1; end
-            MINI4AI_RX.packets{idx} = p;
+    elseif (numel(p) == 19 && p(3) == 2) || (numel(p) == 20 && p(3) == 3)                      % サンプル 1 個
+        storeSample(double(marker), p);
+        MINI4AI_RX.notices = MINI4AI_RX.notices + 1;
+    elseif p(3) == 4 && numel(p) >= 4 && numel(p) == 4 + 17 * double(p(4))                     % まとめ送り
+        n = double(p(4));
+        for k = 0:n - 1
+            seq = double(marker) + k;
+            storeSample(seq, [typecast(uint16(seq), 'uint8'), uint8(3), reshape(p(5 + 17 * k : 4 + 17 * (k + 1)), 1, [])]);
         end
+        MINI4AI_RX.notices = MINI4AI_RX.notices + 1;
+        MINI4AI_RX.perNotice = max(MINI4AI_RX.perNotice, n);
+    end                                                     % 長さの合わない通知（途中で切れたもの）は捨てる
+end
+
+% 受け取ったサンプルを番号の場所にしまう（形は 1 サンプルずつの通知と同じ 20 バイト）
+function storeSample(seq, p)
+    global MINI4AI_RX
+    idx = seq + 1;
+    if idx <= numel(MINI4AI_RX.packets)
+        if isempty(MINI4AI_RX.packets{idx}), MINI4AI_RX.received = MINI4AI_RX.received + 1; end
+        MINI4AI_RX.packets{idx} = p;
     end
 end
 

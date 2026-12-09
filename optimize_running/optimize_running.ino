@@ -21,6 +21,9 @@
 //   v5（2026-12-04）：電池の電圧と IMU を入力にした車両モデルの制御を追加（SPEED_CTRL=1 で v4、0 で v2 の制御）
 //   v4（2026-12-04）：カーブで速度を測り、速すぎるときだけブレーキする制御を追加（SPEED_CTRL=0 で前の制御に戻る）
 //   v3（2026-12-04）：制御の数値をすべて BLE で変えられるようにした（下の PARAMS の表。書き込みは不要）
+//   v6（2026-12-09）：記録の転送を速くした（プロトコル 6）。1 回の通知にサンプルを最大 13 個まとめる、
+//     接続間隔を短くするよう PC に頼む、取りこぼしは範囲で再送する。PC が大きな通知を受け付けないときは
+//     前と同じ 1 サンプルずつの送り方に自動で戻る（古い runFastest.m でも受け取れる）
 //
 //   IMU の向き：シミュレーションと同じ「x 前、y 左、z 上」を前提にしています。
 //   基板の付け方が違う場合は IMU_ROT_DEG を変えてください（確かめ方は runFastest.m の説明）。
@@ -113,7 +116,12 @@ static const uint8_t  LOG_DECIMATION = 2;       // 記録は 2 回に 1 回 = 20
 static const uint32_t SAMPLE_HZ      = CONTROL_HZ / LOG_DECIMATION;
 static const uint16_t IMU_LOG_CAP    = 8000;    // 200 Hz で 40 秒分
 static const uint32_t BLE_POLL_INTERVAL_MS = 5;
-static const uint8_t  STREAM_BURST   = 4;
+static const uint8_t  STREAM_BURST   = 4;       // 1 回の poll で送る通知の数（送り先がいっぱいなら HCI が待つ）
+static const uint8_t  SAMPLE_BYTES   = 17;      // まとめて送るときの 1 サンプル（番号と種類を除いた分）
+static const uint8_t  BLOCK_HEADER   = 4;       // [先頭の番号 u16][種類 = 4][個数 u8]
+static const uint8_t  BULK_MAX       = 240;     // 通知 1 回の最大（ArduinoBLE の送信長は 8 bit なので 255 未満に抑える）
+static const uint16_t CONN_MIN_INTERVAL = 6;    // 接続間隔の希望 7.5〜15 ms（1.25 ms 単位）。PC が断れば元のまま
+static const uint16_t CONN_MAX_INTERVAL = 12;
 
 // 転覆したら止める（コースアウトでひっくり返ったとき）
 static const float    INVERTED_AZ_THRESHOLD_G  = -0.55f;
@@ -151,7 +159,7 @@ static const uint8_t STATUS_IDLE = 4;        // 走行指示待ち
 static const uint8_t CMD_LOG_REQUEST = 1;    // メタデータを送る
 static const uint8_t CMD_LOG_GET = 2;        // 1 サンプル送る（取りこぼしの再要求）
 static const uint8_t CMD_LOG_ABORT = 3;
-static const uint8_t CMD_STREAM_START = 6;   // 全サンプルを連続送信
+static const uint8_t CMD_STREAM_START = 6;   // 連続送信 [6, 先頭(u16), 終わり(u16, 含まない。0 = 最後まで)]
 static const uint8_t CMD_RUN_START = 7;      // 走行開始 [7, 走行ms(u16)]
 static const uint8_t CMD_RUN_STOP = 8;       // すぐ止める
 static const uint8_t CMD_PARAM_SET = 9;      // 設定を変える [9, 番号, float32]（走行中は無視）
@@ -191,6 +199,8 @@ static bool dumpActive = false;
 static bool dumpMetaPending = false;
 static bool streamActive = false;
 static uint16_t streamSequence = 0;
+static uint16_t streamEnd = 0;          // ここまで送ったら終わり（この番号は含まない）
+static uint8_t  blockSamples = 1;       // 通知 1 回のサンプル数（1 = 前と同じ 1 サンプルずつ）
 static bool bleReady = false;
 static bool bleConnected = false;
 static uint8_t statusValue = STATUS_ERROR;
@@ -294,7 +304,7 @@ static void startRun(uint16_t ms) {
   imuCount = 0;
   imuOverflowCount = 0;
   dumpActive = dumpMetaPending = streamActive = false;
-  streamSequence = 0;
+  streamSequence = streamEnd = 0;
   invertedSinceMs = 0;
   logPhase = 0;
 
@@ -631,26 +641,31 @@ static void serviceControl() {
 BLEService imuService("12345678-1234-5678-1234-56789abcdef0");
 BLECharacteristic commandChar("12345678-1234-5678-1234-56789abcdef4", BLERead | BLEWrite, 8);
 BLEByteCharacteristic statusChar("12345678-1234-5678-1234-56789abcdef5", BLERead | BLENotify);
-BLECharacteristic bulkChar("12345678-1234-5678-1234-56789abcdefc", BLERead | BLENotify, 32);
+BLECharacteristic bulkChar("12345678-1234-5678-1234-56789abcdefc", BLERead | BLENotify, BULK_MAX);
 
 static void setStatus(uint8_t newStatus) {
+  if (newStatus == statusValue) return;            // 同じ値は送らない（転送中にサンプルごとに通知が増えないように）
   statusValue = newStatus;
   if (bleReady) statusChar.writeValue(statusValue);
 }
 
+// メタデータは BULK_MAX バイトに 0 を足して送る。通知は PC と決めた大きさ（MTU - 3）で切られ、
+// writeValue は実際に送った長さを返すので、それで 1 回にまとめられるサンプル数を決める（PC は 16 バイト目までだけ読む）
 static void sendDumpMeta() {
   if (!bleReady || isLogging) return;
-  uint8_t p[16] = {0};
+  uint8_t p[BULK_MAX] = {0};
   writeU16LE(&p[0], 0xFFFE);
   p[2] = stopReason;
   writeU16LE(&p[3], imuCount);
   writeU16LE(&p[5], imuOverflowCount);
   p[7] = 1;
   p[8] = 16;
-  p[9] = 5;                                        // プロトコル 5：設定の送受信、止まった理由（サンプルは 4 と同じ type 3）
+  p[9] = 6;                                        // プロトコル 6：まとめ送り（type 4）、範囲の再送。1 サンプルずつは 5 と同じ type 3
   writeU16LE(&p[10], IMU_LOG_CAP);
   writeU32LE(&p[12], SAMPLE_HZ);
-  bulkChar.writeValue(p, sizeof(p));
+  const int sent = bulkChar.writeValue(p, sizeof(p));
+  const int n = (sent - BLOCK_HEADER) / SAMPLE_BYTES;
+  blockSamples = (n >= 2) ? (uint8_t)n : 1;
   dumpMetaPending = false;
 }
 
@@ -684,12 +699,40 @@ static bool sendDumpSequence(uint16_t seq) {
   return true;
 }
 
+// まとめ送り：[先頭の番号 u16][type=4][個数 u8] + 個数 x [tMs u16][gx gy gz ax ay az : i16 x6][duty][mode][vbat]
+//   送った長さが足りなければ（PC が大きな通知を受け付けない）、1 サンプルずつに切り替えて同じ番号から送り直す
+static bool sendDumpBlock(uint16_t seq, uint16_t end) {
+  uint8_t p[BULK_MAX];
+  uint8_t n = 0;
+  for (; n < blockSamples && seq + n < end; n++) {
+    const ImuLog &r = imuBuf[seq + n];
+    uint8_t *q = &p[BLOCK_HEADER + SAMPLE_BYTES * n];
+    writeU16LE(&q[0], r.tMs);
+    writeI16LE(&q[2], r.gx);  writeI16LE(&q[4], r.gy);  writeI16LE(&q[6], r.gz);
+    writeI16LE(&q[8], r.ax);  writeI16LE(&q[10], r.ay); writeI16LE(&q[12], r.az);
+    q[14] = r.duty; q[15] = r.mode; q[16] = r.vbat;
+  }
+  writeU16LE(&p[0], seq);
+  p[2] = 4;
+  p[3] = n;
+  const int len = BLOCK_HEADER + SAMPLE_BYTES * n;
+  if (bulkChar.writeValue(p, len) < len) { blockSamples = 1; return false; }
+  setStatus(STATUS_DUMPING);
+  streamSequence = seq + n;
+  return true;
+}
+
 static void serviceStream() {
   if (!streamActive || !bleConnected || isLogging) return;
+  const uint16_t end = (streamEnd > 0 && streamEnd < imuCount) ? streamEnd : imuCount;
   for (uint8_t i = 0; i < STREAM_BURST; i++) {
-    if (streamSequence >= imuCount) { sendDumpTerminator(); return; }
-    if (!sendDumpSequence(streamSequence)) { streamActive = false; return; }
-    streamSequence++;
+    if (streamSequence >= end) { sendDumpTerminator(); return; }
+    if (blockSamples >= 2) {
+      if (!sendDumpBlock(streamSequence, end)) continue;     // 1 サンプルずつに切り替えた → 次の周回で送り直す
+    } else {
+      if (!sendDumpSequence(streamSequence)) { streamActive = false; return; }
+      streamSequence++;
+    }
     BLE.poll();
   }
 }
@@ -763,7 +806,9 @@ static void onCommandWritten(BLEDevice central, BLECharacteristic characteristic
     case CMD_STREAM_START:
       if (!isLogging && imuCount > 0) {
         streamSequence = (len >= 3) ? readU16LE(&b[1]) : 0;
+        streamEnd = (len >= 5) ? readU16LE(&b[3]) : 0;
         dumpActive = true;
+        sendDumpMeta();                                // 今の通知の大きさを測り直す（まとめる個数を決める）
         streamActive = true;
         setStatus(STATUS_DUMPING);
       }
@@ -800,6 +845,7 @@ static bool initBle() {
   initAntenna();
   if (!BLE.begin()) { delay(100); if (!BLE.begin()) return false; }
   bleReady = true;
+  BLE.setConnectionInterval(CONN_MIN_INTERVAL, CONN_MAX_INTERVAL);   // 接続したときに PC へ頼む
   BLE.setLocalName("Mini4AI-IMU");
   BLE.setDeviceName("Mini4AI-IMU");
   imuService.addCharacteristic(commandChar);
@@ -824,7 +870,8 @@ static bool initBle() {
 // ============================================================
 static void serviceBle() {
   uint32_t nowMs = millis();
-  if (!bleReady || (uint32_t)(nowMs - lastBlePollMs) < BLE_POLL_INTERVAL_MS) return;
+  if (!bleReady) return;
+  if (!streamActive && (uint32_t)(nowMs - lastBlePollMs) < BLE_POLL_INTERVAL_MS) return;   // 転送中は毎回
   lastBlePollMs = nowMs;
   BLE.poll();
   if (bleConnected && dumpMetaPending) sendDumpMeta();
