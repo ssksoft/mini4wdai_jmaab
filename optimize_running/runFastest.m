@@ -302,6 +302,8 @@ function names = paramNames()
     for k = 1:8
         names = [names, "SEG" + k + ["_FROM", "_TO", "_DUTY"]]; %#ok<AGROW>
     end
+    names = [names, "V_MAP", "V_STR", "R_SPLIT", "R_SCALE", "MARGIN_M", "W_CURVE", "CURVE_DEG", "S_MAX_DEG", ...
+             "WARN", "KNOCK_G", "ROLL_DPS", "WATCH_S", "DOWN", "FLOOR"];   % 地図を作る制御（SPEED_CTRL=3、v7）
 end
 
 function h = paramHash(names)
