@@ -26,7 +26,11 @@
 //     前と同じ 1 サンプルずつの送り方に自動で戻る（古い runFastest.m でも受け取れる）
 //   v7（2026-12-09）：地図を作る制御を追加（SPEED_CTRL=3、シミュレーションの real_v7_map.py の方法 A）。
 //     コースの形・回る向き・スタート位置を決め打ちせず、V_MAP でゆっくり 2 周して地図を作ってから表の上限で走る。
-//     既定は今までどおり SPEED_CTRL=2。設定が 14 個増えたので、runFastest.m も v7 に合わせたものを使う
+//     半径の補正は右カーブ R_SCALE_R、左カーブ R_SCALE_L を自動で使い分ける（逆走もそのまま走れる）。
+//     地図の上の場所の取り違えを防ぐ：登り口とみなすのは、前の登り口から 720° ごと（±WINDOW_DEG）の機首上げだけ
+//     （それ以外はブレーキだけ）。カーブごとに向きを地図と照らし、CHECK_DEG よりずれたら V_MAP に落として
+//     次の登り口で合わせ直す（2026-12-09、交差を登り口と誤検出して横転したため）。
+//     既定は今までどおり SPEED_CTRL=2。設定が 15 個増えたので、runFastest.m も v7 に合わせたものを使う
 //
 //   IMU の向き：シミュレーションと同じ「x 前、y 左、z 上」を前提にしています。
 //   基板の付け方が違う場合は IMU_ROT_DEG を変えてください（確かめ方は runFastest.m の説明）。
@@ -50,8 +54,8 @@ static float STUCK_S, STUCK_DEG, V_TARGET, V_CUTOFF, IMU_ROT_DEG;
 static float SPEED_CTRL, V_RAMP, V_MAX, CAP_DUTY, A_BRAKE, MARGIN_DEG, ZONE_DEG, RADIUS, TAU_S;
 static float HOME_V, HOME_DELAY_S, HOME_MAX_S;
 static float V_OUT, V_X, V_IN, GAIN, R_OUT, R_IN, K_MOTOR, KAPPA, DRAG, LEARN;
-static float V_MAP, V_STR, R_SPLIT, R_SCALE, MARGIN_M, W_CURVE, CURVE_DEG, S_MAX_DEG;
-static float WARN, KNOCK_G, ROLL_DPS, WATCH_S, DOWN, FLOOR;
+static float V_MAP, V_STR, R_SPLIT, R_SCALE_R, R_SCALE_L, MARGIN_M, W_CURVE, CURVE_DEG, S_MAX_DEG;
+static float WARN, KNOCK_G, ROLL_DPS, WATCH_S, DOWN, FLOOR, CHECK_DEG;
 static const uint8_t SEG_N = 8;
 static float SEG[SEG_N][3];                // 区間ごとの出力 {FROM, TO, DUTY}
 
@@ -112,8 +116,9 @@ static const Param PARAMS[] = {
   //   上限の表：外側のカーブ V_OUT、内側のカーブ V_IN（半径 R_SPLIT で分ける）、登り口 V_RAMP、交差 V_X、直線 V_STR
   {"V_MAP",            &V_MAP,             2.6f,    0.5f,    5.0f},    // 地図を作る間の速度 [m/s]
   {"V_STR",            &V_STR,             9.0f,    0.5f,    20.0f},   // 直線の速度の上限 [m/s]（9 = 実質なし）
-  {"R_SPLIT",          &R_SPLIT,           0.5f,    0.1f,    2.0f},    // この半径 [m]（R_SCALE を掛けた後）以上のカーブを外側とみなす
-  {"R_SCALE",          &R_SCALE,           1.17f,   0.5f,    2.0f},    // 加速度から測った半径に掛ける補正（実機は外側 0.48 m、内側 0.38 m と出て、R_OUT / R_IN の 0.86 倍）
+  {"R_SPLIT",          &R_SPLIT,           0.5f,    0.1f,    2.0f},    // この半径 [m]（R_SCALE_R / R_SCALE_L を掛けた後）以上のカーブを外側とみなす
+  {"R_SCALE_R",        &R_SCALE_R,         1.17f,   0.5f,    2.0f},    // 加速度から測った半径に掛ける補正：右カーブ（実機は外側 0.48 m、内側 0.38 m と出て、R_OUT / R_IN の 0.86 倍）
+  {"R_SCALE_L",        &R_SCALE_L,         0.85f,   0.5f,    2.0f},    // 同じく左カーブ（逆走では 0.50 / 0.70 m と大きく出た。走行中だけ横の加速度が一方にずれるため）
   {"MARGIN_M",         &MARGIN_M,          0.15f,   0.0f,    1.0f},    // 上限まで落とし終える余裕 [m]
   {"W_CURVE",          &W_CURVE,           1.5f,    0.3f,    10.0f},   // 曲がり始めとみなす曲がる速さ [rad/s]
   {"CURVE_DEG",        &CURVE_DEG,         55.0f,   10.0f,   170.0f},  // この角度を曲がったらカーブとみなす [deg]（レーンチェンジの S 字と分ける）
@@ -124,6 +129,7 @@ static const Param PARAMS[] = {
   {"WATCH_S",          &WATCH_S,           0.7f,    0.1f,    3.0f},    // 登り口のあと、兆しを見る時間 [s]
   {"DOWN",             &DOWN,              0.2f,    0.0f,    2.0f},    // 兆しが出た場所の上限を下げる量 [m/s]
   {"FLOOR",            &FLOOR,             2.6f,    0.5f,    10.0f},   // 下げても、この速度 [m/s] より下にはしない
+  {"CHECK_DEG",        &CHECK_DEG,         60.0f,   0.0f,    360.0f},  // カーブの向きが地図からこれ以上ずれたら、場所を見失ったとみなす [deg]（0 = 照らさない）
 };
 static const uint8_t PARAM_N = sizeof(PARAMS) / sizeof(PARAMS[0]);
 
@@ -266,6 +272,9 @@ struct MapUnit { int8_t sgn; float ang, r, L, ramp, cross; };
 static MapUnit mapU[MAP_MAX];
 static uint8_t mapN = 0;               // 覚えた区間の数（0 = まだ最初のカーブに来ていない）
 static bool   mapPlan = false;         // 地図ができて、表の上限で走っている
+static bool   mapSync = false;         // 地図の上の場所を見失った：V_MAP で走り、次の登り口で合わせ直す
+static float  mRampRef = NAN;          // 最後に登り口と認めた所の向き [deg]
+static uint16_t mapLost = 0, mapReject = 0;   // 見失った回数、登り口と認めなかった機首上げの回数
 static float  mapTotal = 0.0f;         // 覚えたカーブの角度の合計（右回りはマイナス）
 static uint8_t mapIdx = 0;             // 今いる区間
 static float  vcLim[MAP_MAX], vrLim[MAP_MAX], vxLim[MAP_MAX], vsLim[MAP_MAX];   // 上限：カーブ、登り口、交差、直線
@@ -523,8 +532,12 @@ static float wrapDeg(float a, float period) {          // (-period/2, period/2] 
   return a;
 }
 
+// 今のカーブの向きに合わせた半径の補正（横の加速度のずれは、右回りと左回りで逆向きに効く）
+static float rScale() { return mCsgn < 0 ? R_SCALE_R : R_SCALE_L; }
+
 static void mapReset() {
-  mapN = 0; mapPlan = false; mapTotal = 0.0f; mapIdx = 0;
+  mapN = 0; mapPlan = false; mapSync = false; mapTotal = 0.0f; mapIdx = 0;
+  mRampRef = NAN; mapLost = mapReject = 0;
   for (uint8_t i = 0; i < MAP_MAX; i++) mDs[i] = DRAG;
   mDc = DRAG; mTStr = 0.0f;
   mTurn = mInCurve = mRampExit = false; mCsgn = 0; mC0 = 0.0f;
@@ -536,7 +549,7 @@ static void mapReset() {
 
 static float mapRadius() {
   if (mapPlan && mInCurve) return mapU[mapIdx].r;
-  return mRn >= 20 ? R_SCALE * mRsum / mWsum : NAN;
+  return mRn >= 20 ? rScale() * mRsum / mWsum : NAN;
 }
 
 static void mapDone() {                                  // 表で上限を決める
@@ -550,8 +563,23 @@ static void mapDone() {                                  // 表で上限を決�
   mapPlan = true;
 }
 
+static int firstRampUnit();
+
+// このカーブの曲がり始めの向きを地図と照らす：最後の登り口の向き + 登り口の区間から今の区間までのカーブの角度
+static void checkHeading() {
+  if (CHECK_DEG <= 0.0f || isnan(mRampRef)) return;
+  const int r = firstRampUnit();
+  if (r < 0) return;
+  float expect = mRampRef;
+  for (uint8_t k = r; k != mapIdx; k = (k + 1) % mapN) expect += mapU[k].sgn * mapU[k].ang;
+  if (fabsf(wrapDeg(mC0 - expect, 720.0f)) > CHECK_DEG) { mapSync = true; mapLost++; }   // 見失った
+}
+
 static void curveStart() {
-  if (mapPlan) return;                                   // 走り方の段階では、カーブは今の区間に属する（番号は変えない）
+  if (mapPlan) {                                         // 走り方の段階では、カーブは今の区間に属する（番号は変えない）
+    if (!mapSync) checkHeading();
+    return;
+  }
   if (mapN == 0) {
     mapU[0] = {mCsgn, NAN, NAN, NAN, NAN, NAN};
     mapN = 1; mapTotal = 0.0f;
@@ -573,7 +601,7 @@ static void curveEnd(float ang, float r) {
   if (!mapPlan && mapN > 0) {
     mapU[mapIdx].ang = ang; mapU[mapIdx].r = r;
     mapTotal += mCsgn * ang;
-  } else if (mapPlan) {
+  } else if (mapPlan && !mapSync) {
     mapIdx = (mapIdx + 1) % mapN;                        // 次のカーブの前の直線
   }
   mX = 0.0f; mRamp = mRampExit ? 0.0f : NAN; mCross = NAN;
@@ -601,13 +629,13 @@ static void mapTrack(float ay_g) {
     mRsum = mWsum = 0.0f; mRn = 0; mXTurn = mX;
   } else if (mTurn && !turning && (fabsf(w) < 0.6f * W_CURVE || sg != mCsgn)) {
     mTurn = false;
-    if (mInCurve && mapPlan && fabsf(psi - mC0) < 0.6f * mapU[mapIdx].ang) {
+    if (mInCurve && mapPlan && !mapSync && fabsf(psi - mC0) < 0.6f * mapU[mapIdx].ang) {
       mTurn = true;                                      // カーブの中で曲がる速さが少し落ちただけ
       return;
     }
     if (mInCurve) {
       mInCurve = false;
-      curveEnd(fabsf(psi - mC0), mRn >= 5 ? R_SCALE * mRsum / mWsum : 0.5f);
+      curveEnd(fabsf(psi - mC0), mRn >= 5 ? rScale() * mRsum / mWsum : 0.5f);
     } else if (fabsf(psi - mC0) > 5.0f && isnan(mCross) && isnan(mRamp)) {
       mCross = mXTurn;                                   // 登らない S 字：平らな交差
     }
@@ -618,7 +646,7 @@ static void mapTrack(float ay_g) {
     mRsum += fabsf(ay_g) * GRAV; mWsum += w * w; mRn++;
   }
   if (!mInCurve && ang > CURVE_DEG) {
-    if (mapPlan && ang < S_MAX_DEG && nearLc()) return;  // レーンチェンジの近くで、まだあまり曲がっていない：S 字
+    if (mapPlan && !mapSync && ang < S_MAX_DEG && nearLc()) return;  // レーンチェンジの近くで、まだあまり曲がっていない：S 字
     mInCurve = true;
     curveStart();
   }
@@ -652,7 +680,7 @@ static void lowerLim(float *lim, uint8_t i) {
 
 // 危ない兆しを見て、出た場所の上限を下げる（WARN=1）
 static void mapWarnStep(float t, float rollDps, float az_g) {
-  if (WARN < 0.5f || !mapPlan) return;
+  if (WARN < 0.5f || !mapPlan || mapSync) return;
   const float roll = fabsf(rollDps);
   if (wKind == 3) {                                      // 登り口のあと：着地の衝撃
     wWorst = fminf(wWorst, az_g);
@@ -685,14 +713,22 @@ static void mapClimbed() {
   if (!mapPlan) return;
   const int r = firstRampUnit();
   if (r < 0) return;
-  if (mInCurve && mapU[r].ramp < 0.3f) mapIdx = (r + mapN - 1) % mapN;     // 登り口がカーブの出口：まだカーブの中
-  else if (!mInCurve) { mapIdx = r; mX = mapU[r].ramp; mTurn = false; }
+  if (mInCurve && mapU[r].ramp < 0.3f) {                 // 登り口がカーブの出口：まだカーブの中
+    const uint8_t p = (r + mapN - 1) % mapN;
+    if (mapSync) mC0 = psi - mCsgn * 0.9f * mapU[p].ang;
+    mapIdx = p;
+  } else if (!mInCurve) {
+    mapIdx = r; mX = mapU[r].ramp; mTurn = false;
+  } else {
+    return;                                              // 合わせられない：見失ったまま
+  }
+  mapSync = false;
 }
 
 // 今の場所の速度の上限 [m/s]：今いる所の上限と、この先（カーブ 2 つ先まで）の上限に落とし切れる速度の小さい方
 static float mapLimit() {
   float lim;
-  if (!mapPlan) lim = V_MAP;
+  if (!mapPlan || mapSync) lim = V_MAP;
   else {
     auto brake = [](float v, float d) { const float l = fmaxf(0.0f, d - MARGIN_M); return sqrtf(v * v + 2.0f * A_BRAKE * l); };
     uint8_t i = mapIdx;
@@ -737,14 +773,20 @@ static void mapRunStep(float t, float pitchRate) {
   const bool launchOver = (t - START_WAIT_S) > LAUNCH_IGNORE_S;
   if (pitchRate > CLIMB_DPS && launchOver && t - mTClimb > 1.0f) {
     mTClimb = t;
-    if (mInCurve || mTurn) mRampExit = true;
-    else if (isnan(mRamp)) mRamp = mX;
-    mapClimbed();
-    if (isnan(mRampPsi)) mRampPsi = psi;                 // 登り口は 720° ごと：向きのずれを合わせ直す
-    else mPsiCorr = psi - (mRampPsi + 720.0f * roundf((psi - mRampPsi) / 720.0f));
-    if (WARN >= 0.5f && mapPlan) {
-      const int r = firstRampUnit();
-      if (r >= 0) { wKind = 3; wUnit = r; wEnd = t + WATCH_S; wWorst = 9.0f; }
+    // 登り口とみなすのは、前の登り口から 720° ごと（±WINDOW_DEG）の所だけ。それ以外（交差の段差など）はブレーキだけ
+    if (isnan(mRampRef) || fabsf(wrapDeg(psi - mRampRef, 720.0f)) < WINDOW_DEG) {
+      mRampRef = psi;
+      if (mInCurve || mTurn) mRampExit = true;
+      else if (isnan(mRamp)) mRamp = mX;
+      mapClimbed();
+      if (isnan(mRampPsi)) mRampPsi = psi;               // 登り口は 720° ごと：向きのずれを合わせ直す
+      else mPsiCorr = psi - (mRampPsi + 720.0f * roundf((psi - mRampPsi) / 720.0f));
+      if (WARN >= 0.5f && mapPlan && !mapSync) {
+        const int r = firstRampUnit();
+        if (r >= 0) { wKind = 3; wUnit = r; wEnd = t + WATCH_S; wWorst = 9.0f; }
+      }
+    } else {
+      mapReject++;
     }
     motorWrite(BRAKE_DUTY);
     setMode(MODE_BRAKE, t);

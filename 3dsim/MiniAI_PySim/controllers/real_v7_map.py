@@ -20,6 +20,12 @@ Driving     the limit ahead is braked for with v^2 = v_lim^2 + 2 A_BRAKE (d - MA
             the speed estimate and the duty are those of real_v4 (vehicle model + yaw rate x radius in curves).
             Where the car is: idx = the unit (straight + the curve after it) the car is on, counted from the map's
             first curve and re-set at every ramp; x = distance since the last curve ended.
+Where (self-check)  a climb is taken as the ramp only if the heading is a multiple of 720 deg (+-GATE_DEG) from the
+            last ramp (the lane change comes every two laps); any other climb (a bump at the flat crossing...) only
+            brakes.  At every curve the heading is compared with the map (from the last ramp, adding the curves on the
+            way); off by more than CHECK_DEG -> the car is lost: drive at V_MAP until the next ramp, then re-sync.
+            FAKE_X=1 (a test) fires one false climb at the flat crossing after the map is done; FAKE_X=2 instead moves
+            the car's place on the map by two units there (lost without any climb).
 Warnings    (WARN=1) after a ramp, vertical acceleration below -KNOCK_G within WATCH_S; in a curve or a crossing
             zone, a roll rate above ROLL_DPS.  Each warning lowers the limit of that place by DOWN (not below FLOOR)
             for the rest of the run.  (Thresholds from the logs of method A: mbse/education/u8_map_plan.py STAGE=signs.)
@@ -66,7 +72,7 @@ class Controller:
     CONTROL_HZ = 285
 
     def __init__(self, K=2.9, KAPPA=2.0, D=0.3, LEARN=1.0, GAIN=2.5, A_BRAKE=8.0, MARGIN_M=0.15, BRAKE_S=0.12,
-                 CLIMB_DPS=200.0, W_CURVE=1.5, CURVE_DEG=55.0, S_MAX_DEG=75.0, V_MAP=2.6, V_STR=9.0,
+                 CLIMB_DPS=200.0, W_CURVE=1.5, CURVE_DEG=55.0, S_MAX_DEG=75.0, GATE_DEG=45.0, CHECK_DEG=60.0, FAKE_X=0, V_MAP=2.6, V_STR=9.0,
                  T_OUT=4.7, T_IN=4.0, T_RAMP_C=4.0, T_RAMP_S=4.0, T_X=4.2, T_STR=9.0, R_SPLIT=0.5, NEAR_M=0.1,
                  T_OUT90=None, T_IN90=None, T_OUT_L=None, T_IN_L=None, T_STR_L=None, LONG_M=1.7,
                  WARN=0, KNOCK_G=2.5, ROLL_DPS=1000.0, WATCH_S=0.7, DOWN=0.2, FLOOR=2.6,
@@ -79,6 +85,7 @@ class Controller:
         self.PLAN, self.PLAN_DIR, self.MAP_OUT, self.MAP_IN = PLAN, PLAN_DIR, MAP_OUT, MAP_IN
         self.RUN_S, self.VT, self.OUT = RUN_S, V_TARGET, OUT
         self.WARN, self.KNOCK, self.ROLL, self.WATCH, self.DOWN, self.FLOOR = WARN, KNOCK_G, ROLL_DPS, WATCH_S, DOWN, FLOOR
+        self.GATE, self.CHECK, self.FAKE_X = GATE_DEG, CHECK_DEG, FAKE_X
 
     # ------------------------------------------------------------------ setup
     def setup(self, io):
@@ -99,6 +106,7 @@ class Controller:
         self.plan, self.plan_src = None, "-"
         self.watch = None                           # [plan key, unit, end time or None (= while in the place), worst]
         self.n_warn = 0
+        self.ramp_psi, self.n_lost, self.n_reject, self.faked = None, 0, 0, False   # heading of the last ramp
         if self.MAP_IN:
             d = json.load(open(self.MAP_IN))
             self.units, self.plan, self.phase, self.plan_src = d["units"], d["plan"], "sync", "given"
@@ -162,6 +170,24 @@ class Controller:
             if self.phase == "map":
                 self.idx = len(self.units) - 1
         # plan phase: the curve belongs to the unit whose straight the car was on (idx does not change)
+        elif self.phase == "plan":
+            self.check_heading()
+
+    def check_heading(self):
+        """the heading where this curve began, against the map: last ramp + the curves from the ramp's unit on"""
+        if not self.CHECK or self.ramp_psi is None:
+            return
+        r = [i for i, u in enumerate(self.units) if u["ramp"] is not None]
+        if not r:
+            return
+        n, k, exp = len(self.units), r[0], self.ramp_psi
+        while k != self.idx:
+            exp += self.units[k]["sgn"] * self.units[k]["ang"]
+            k = (k + 1) % n
+        err = (self.c0raw - exp + 360.0) % 720.0 - 360.0
+        if abs(err) > self.CHECK:
+            self.phase = "sync"                              # lost: V_MAP until the next ramp
+            self.n_lost += 1
 
     def curve_end(self, ang, r):
         if self.phase == "map" and self.units is not None:
@@ -327,17 +353,27 @@ class Controller:
             lim = self.limit()
             d = (lim / self.KAPPA + self.drag() / self.K) / self.V + self.GAIN * (lim - self.v)
             d = min(1.0, self.VT / self.V if self.VT > 0.0 else 1.0, max(0.0, d))
-            if self.m == 2 and pitch > self.CLIMB and t - 2.0 > 0.4 and t - self.t_climb > 1.0:
+            fake = self.FAKE_X and not self.faked and self.phase == "plan" and self.in_zone("cross")
+            if fake and self.FAKE_X == 2:
+                self.idx, self.faked, fake = (self.idx + 2) % len(self.units), True, False
+            if self.m == 2 and (pitch > self.CLIMB or fake) and t - 2.0 > 0.4 and t - self.t_climb > 1.0:
+                self.faked = self.faked or bool(fake)
                 self.t_climb = t
-                if self.in_curve or self.turn:
-                    self.ramp_exit = True
-                elif self.ramp is None:
-                    self.ramp = self.x
-                self.climbed()
-                if self.WARN and self.phase == "plan":
-                    r = [i for i, u in enumerate(self.units) if u["ramp"] is not None]
-                    if r:
-                        self.watch = ["vr", r[0], t + self.WATCH, 9.0]
+                ok = (not self.GATE or self.ramp_psi is None
+                      or abs((self.raw - self.ramp_psi + 360.0) % 720.0 - 360.0) < self.GATE)
+                if ok:                                       # the ramp: where it should be
+                    self.ramp_psi = self.raw
+                    if self.in_curve or self.turn:
+                        self.ramp_exit = True
+                    elif self.ramp is None:
+                        self.ramp = self.x
+                    self.climbed()
+                    if self.WARN and self.phase == "plan":
+                        r = [i for i, u in enumerate(self.units) if u["ramp"] is not None]
+                        if r:
+                            self.watch = ["vr", r[0], t + self.WATCH, 9.0]
+                else:                                        # a climb somewhere else: brake, but keep the map's place
+                    self.n_reject += 1
                 self._set(4, t)
                 d = 0.0
             elif self.m == 4:
@@ -348,7 +384,8 @@ class Controller:
                 self._set(2, t)
             io.duty = 0.0 if self.m == 6 else d
             self.raw += yaw * io.dt
-        io.state["phase"] = "%s %s %d warn %d" % (self.phase, self.plan_src, self.idx, self.n_warn)
+        io.state["phase"] = "%s %s %d warn %d lost %d reject %d" % (self.phase, self.plan_src, self.idx, self.n_warn,
+                                                                    self.n_lost, self.n_reject)
         self.k += 1
         if self.f and self.k % 2 == 0:
             self.f.write(",".join("%.4f" % x for x in (t, *g, *io.acc, io.duty)) + ",%d,%.3f,%s,%d,%.3f,%.3f\n" % (
