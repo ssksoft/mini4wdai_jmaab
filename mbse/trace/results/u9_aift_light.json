@@ -1,0 +1,28 @@
+[
+ {
+  "id": "RES_U9_V7_720",
+  "case": "VC_F26_MAP",
+  "outcome": "fail",
+  "title": "AI-FT 簡易モデル、地図の完成 720°",
+  "value": "地図の完成 720°：jump 0.97 m at 4.35 m/s, 10.9 s、1.00 周、カーブ 4 個",
+  "date": "2026-12-11 12:01",
+  "producer": "u9_aift_light",
+  "versions": {
+   "SIM_LIGHT": "4fad0013",
+   "DES_CTRL_V7": "bf1293c6"
+  }
+ },
+ {
+  "id": "RES_U9_V7_1080",
+  "case": "VC_F26_MAP",
+  "outcome": "fail",
+  "title": "AI-FT 簡易モデル、地図の完成 1080°",
+  "value": "地図の完成 1080°：jump 0.82 m at 4.01 m/s, 13.9 s、1.33 周、カーブ 6 個",
+  "date": "2026-12-11 12:01",
+  "producer": "u9_aift_light",
+  "versions": {
+   "SIM_LIGHT": "4fad0013",
+   "DES_CTRL_V7": "bf1293c6"
+  }
+ }
+]

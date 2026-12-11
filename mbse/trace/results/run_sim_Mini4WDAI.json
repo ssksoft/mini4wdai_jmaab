@@ -1,0 +1,128 @@
+[
+ {
+  "id": "RES_MINI4WDAI_NOW_R1",
+  "case": "VC_BASE_R1",
+  "outcome": "fail",
+  "title": "今の車体（既定の設定）：R1",
+  "value": "今の車体（既定の設定）：NG 5 周 7.22 秒（満充電）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_NOW_R2",
+  "case": "VC_BASE_R2",
+  "outcome": "pass",
+  "title": "今の車体（既定の設定）：R2",
+  "value": "今の車体（既定の設定）：OK 完走 99.2%（満充電）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_NOW_R3",
+  "case": "VC_BASE_R2",
+  "outcome": "pass",
+  "title": "今の車体（既定の設定）：R3",
+  "value": "今の車体（既定の設定）：OK 完走 99.2% / 98.3%（満充電 / 残り少ない）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_TUNED_R1",
+  "case": "VC_BASE_R1",
+  "outcome": "fail",
+  "title": "今の車体（調整した設定）：R1",
+  "value": "今の車体（調整した設定）：NG 5 周 7.16 秒（満充電）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_TUNED_R2",
+  "case": "VC_BASE_R2",
+  "outcome": "pass",
+  "title": "今の車体（調整した設定）：R2",
+  "value": "今の車体（調整した設定）：OK 完走 97.5%（満充電）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_TUNED_R3",
+  "case": "VC_BASE_R2",
+  "outcome": "pass",
+  "title": "今の車体（調整した設定）：R3",
+  "value": "今の車体（調整した設定）：OK 完走 97.5% / 97.5%（満充電 / 残り少ない）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_LIPOFAN_R1",
+  "case": "VC_BASE_R1",
+  "outcome": "pass",
+  "title": "LiPo + 吸引：R1",
+  "value": "LiPo + 吸引：OK 5 周 6.88 秒（満充電）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_LIPOFAN_R2",
+  "case": "VC_BASE_R2",
+  "outcome": "pass",
+  "title": "LiPo + 吸引：R2",
+  "value": "LiPo + 吸引：OK 完走 98.3%（満充電）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ },
+ {
+  "id": "RES_MINI4WDAI_LIPOFAN_R3",
+  "case": "VC_BASE_R2",
+  "outcome": "pass",
+  "title": "LiPo + 吸引：R3",
+  "value": "LiPo + 吸引：OK 完走 98.3% / 95.0%（満充電 / 残り少ない）（120 回ずつ）",
+  "date": "2026-12-11 12:03",
+  "producer": "run_sim_Mini4WDAI",
+  "versions": {
+   "SIM_LAP": "fe595684",
+   "DES_CTRL_V4": "61497eab",
+   "DES_CASES": "24ec4e92"
+  }
+ }
+]
