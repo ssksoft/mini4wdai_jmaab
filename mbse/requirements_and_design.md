@@ -15,7 +15,7 @@
 
 各要求は Capella のモデルにも入っていて、R1〜R3 はシミュレーションで判定できる（[capella/README.md](capella/README.md)）。
 
-公式大会の規則への適合は要求に含めていません（制御基板と LiPo を使うため）。
+公式大会の規則への適合は要求に含めていません（制御基板と LiPo を使うため）。大会ごとのルールを要求の変更とみなしたときの影響は [rule_change_impact.md](rule_change_impact.md)。
 
 ## 2. 構成と設計変数
 
