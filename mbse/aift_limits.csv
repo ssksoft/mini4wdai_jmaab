@@ -1,0 +1,120 @@
+﻿group,design,piece,kind,v_limit,v_crest,fail
+基準,今の車,slope,V_SLOPE,2.6,2.44,飛びすぎ
+基準,今の車,lc,V_LC,4.7,,レーンの外
+基準,今の車,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+基準,今の車,curve0.41,curve,4.6,,転倒
+基準,今の車,curve0.53,curve,4.8,,レーンの外
+基準,今の車,curve0.64,curve,4.8,,レーンの外
+基準,今の車,slope_curve,V_SLOPE,2.6,2.44,飛びすぎ
+重心,3 mm 低い,slope,V_SLOPE,2.6,2.47,飛びすぎ
+重心,3 mm 低い,lc,V_LC,4.9,,レーンの外
+重心,3 mm 低い,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+重心,3 mm 低い,curve0.41,curve,3.8,,レーンの外
+重心,3 mm 低い,curve0.53,curve,4.7,,転倒
+重心,3 mm 低い,curve0.64,curve,4.9,,転倒
+重心,3 mm 低い,slope_curve,V_SLOPE,2.6,2.47,飛びすぎ
+重心,3 mm 高い,slope,V_SLOPE,2.7,2.56,飛びすぎ
+重心,3 mm 高い,lc,V_LC,4.9,,転倒
+重心,3 mm 高い,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+重心,3 mm 高い,curve0.41,curve,5.1,,レーンの外
+重心,3 mm 高い,curve0.53,curve,5.1,,レーンの外
+重心,3 mm 高い,curve0.64,curve,5.3,,レーンの外
+重心,3 mm 高い,slope_curve,V_SLOPE,2.7,2.56,飛びすぎ
+重心,5 mm 前,slope,V_SLOPE,2.8,2.64,飛びすぎ
+重心,5 mm 前,lc,V_LC,4.9,,レーンの外
+重心,5 mm 前,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+重心,5 mm 前,curve0.41,curve,5.0,,レーンの外
+重心,5 mm 前,curve0.53,curve,5.0,,レーンの外
+重心,5 mm 前,curve0.64,curve,4.9,,レーンの外
+重心,5 mm 前,slope_curve,V_SLOPE,2.8,2.64,飛びすぎ
+重心,5 mm 後ろ,slope,V_SLOPE,2.6,2.47,飛びすぎ
+重心,5 mm 後ろ,lc,V_LC,5.1,,レーンの外
+重心,5 mm 後ろ,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+重心,5 mm 後ろ,curve0.41,curve,4.8,,転倒
+重心,5 mm 後ろ,curve0.53,curve,4.8,,レーンの外
+重心,5 mm 後ろ,curve0.64,curve,5.1,,転倒
+重心,5 mm 後ろ,slope_curve,V_SLOPE,2.6,2.47,飛びすぎ
+重さ,15 g 重い（低い位置）,slope,V_SLOPE,2.7,2.53,飛びすぎ
+重さ,15 g 重い（低い位置）,lc,V_LC,4.8,,レーンの外
+重さ,15 g 重い（低い位置）,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+重さ,15 g 重い（低い位置）,curve0.41,curve,4.0,,レーンの外
+重さ,15 g 重い（低い位置）,curve0.53,curve,4.9,,レーンの外
+重さ,15 g 重い（低い位置）,curve0.64,curve,4.9,,レーンの外
+重さ,15 g 重い（低い位置）,slope_curve,V_SLOPE,2.7,2.53,飛びすぎ
+重さ,15 g 軽い,slope,V_SLOPE,2.6,2.49,飛びすぎ
+重さ,15 g 軽い,lc,V_LC,4.9,,レーンの外
+重さ,15 g 軽い,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+重さ,15 g 軽い,curve0.41,curve,4.9,,転倒
+重さ,15 g 軽い,curve0.53,curve,5.0,,レーンの外
+重さ,15 g 軽い,curve0.64,curve,4.9,,レーンの外
+重さ,15 g 軽い,slope_curve,V_SLOPE,2.6,2.49,飛びすぎ
+タイヤ,中径 26 mm,slope,V_SLOPE,2.7,2.54,飛びすぎ
+タイヤ,中径 26 mm,lc,V_LC,5.3,,転倒
+タイヤ,中径 26 mm,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+タイヤ,中径 26 mm,curve0.41,curve,4.9,,転倒
+タイヤ,中径 26 mm,curve0.53,curve,5.0,,レーンの外
+タイヤ,中径 26 mm,curve0.64,curve,4.7,,転倒
+タイヤ,中径 26 mm,slope_curve,V_SLOPE,2.7,2.54,飛びすぎ
+タイヤ,大径 31 mm,slope,V_SLOPE,2.8,2.64,飛びすぎ
+タイヤ,大径 31 mm,lc,V_LC,4.7,,レーンの外
+タイヤ,大径 31 mm,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+タイヤ,大径 31 mm,curve0.41,curve,4.9,,転倒
+タイヤ,大径 31 mm,curve0.53,curve,4.9,,転倒
+タイヤ,大径 31 mm,curve0.64,curve,4.9,,転倒
+タイヤ,大径 31 mm,slope_curve,V_SLOPE,2.8,2.64,飛びすぎ
+タイヤ,グリップ +20%,slope,V_SLOPE,2.6,2.44,飛びすぎ
+タイヤ,グリップ +20%,lc,V_LC,4.8,,レーンの外
+タイヤ,グリップ +20%,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+タイヤ,グリップ +20%,curve0.41,curve,4.9,,転倒
+タイヤ,グリップ +20%,curve0.53,curve,5.0,,レーンの外
+タイヤ,グリップ +20%,curve0.64,curve,5.0,,転倒
+タイヤ,グリップ +20%,slope_curve,V_SLOPE,2.6,2.44,飛びすぎ
+タイヤ,グリップ -20%,slope,V_SLOPE,2.6,2.44,飛びすぎ
+タイヤ,グリップ -20%,lc,V_LC,4.9,,転倒
+タイヤ,グリップ -20%,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+タイヤ,グリップ -20%,curve0.41,curve,5.0,,レーンの外
+タイヤ,グリップ -20%,curve0.53,curve,4.9,,転倒
+タイヤ,グリップ -20%,curve0.64,curve,5.0,,転倒
+タイヤ,グリップ -20%,slope_curve,V_SLOPE,2.6,2.44,飛びすぎ
+ローラー,直径 19 mm,slope,V_SLOPE,2.5,2.37,飛びすぎ
+ローラー,直径 19 mm,lc,V_LC,5.1,,転倒
+ローラー,直径 19 mm,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+ローラー,直径 19 mm,curve0.41,curve,4.6,,レーンの外
+ローラー,直径 19 mm,curve0.53,curve,5.5,,転倒
+ローラー,直径 19 mm,curve0.64,curve,5.5,,転倒
+ローラー,直径 19 mm,slope_curve,V_SLOPE,2.5,2.37,飛びすぎ
+ローラー,直径 9 mm,slope,V_SLOPE,2.6,2.41,飛びすぎ
+ローラー,直径 9 mm,lc,V_LC,4.1,,転倒
+ローラー,直径 9 mm,wave,V_WAVE,7.5,,レーンの外
+ローラー,直径 9 mm,curve0.41,curve,4.9,,転倒
+ローラー,直径 9 mm,curve0.53,curve,5.2,,レーンの外
+ローラー,直径 9 mm,curve0.64,curve,4.9,,レーンの外
+ローラー,直径 9 mm,slope_curve,V_SLOPE,2.6,2.41,飛びすぎ
+ローラー,前後に 5 mm 広げる,slope,V_SLOPE,2.6,2.47,飛びすぎ
+ローラー,前後に 5 mm 広げる,lc,V_LC,5.0,,転倒
+ローラー,前後に 5 mm 広げる,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+ローラー,前後に 5 mm 広げる,curve0.41,curve,4.8,,転倒
+ローラー,前後に 5 mm 広げる,curve0.53,curve,4.8,,転倒
+ローラー,前後に 5 mm 広げる,curve0.64,curve,5.3,,レーンの外
+ローラー,前後に 5 mm 広げる,slope_curve,V_SLOPE,2.6,2.47,飛びすぎ
+ローラー,壁の抵抗 -50%,slope,V_SLOPE,2.8,2.66,飛びすぎ
+ローラー,壁の抵抗 -50%,lc,V_LC,4.6,,レーンの外
+ローラー,壁の抵抗 -50%,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+ローラー,壁の抵抗 -50%,curve0.41,curve,4.8,,レーンの外
+ローラー,壁の抵抗 -50%,curve0.53,curve,4.8,,転倒
+ローラー,壁の抵抗 -50%,curve0.64,curve,4.8,,レーンの外
+ローラー,壁の抵抗 -50%,slope_curve,V_SLOPE,2.8,2.66,飛びすぎ
+吸引,吸引ファン 0.5 倍,slope,V_SLOPE,2.7,2.54,飛びすぎ
+吸引,吸引ファン 0.5 倍,lc,V_LC,4.3,,レーンの外
+吸引,吸引ファン 0.5 倍,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+吸引,吸引ファン 0.5 倍,curve0.41,curve,5.0,,転倒
+吸引,吸引ファン 0.5 倍,curve0.53,curve,5.3,,レーンの外
+吸引,吸引ファン 0.5 倍,curve0.64,curve,5.6,,レーンの外
+吸引,吸引ファン 0.5 倍,slope_curve,V_SLOPE,2.7,2.54,飛びすぎ
+吸引,吸引ファン 1 倍,slope,V_SLOPE,3.0,2.85,飛びすぎ
+吸引,吸引ファン 1 倍,lc,V_LC,4.0,,転倒
+吸引,吸引ファン 1 倍,wave,V_WAVE,8.0,,（8.0 m/s でも通過）
+吸引,吸引ファン 1 倍,curve0.41,curve,5.2,,レーンの外
+吸引,吸引ファン 1 倍,curve0.53,curve,5.2,,転倒
+吸引,吸引ファン 1 倍,curve0.64,curve,5.2,,転倒
+吸引,吸引ファン 1 倍,slope_curve,V_SLOPE,3.0,2.85,飛びすぎ

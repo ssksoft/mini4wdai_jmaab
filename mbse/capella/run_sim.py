@@ -82,3 +82,12 @@ if __name__ == "__main__":
         print("%-24s %8.2f s %6.1f %% %8.2f s %6.1f %%   %s" % (B.CASES[c][0], tf, ff, tl, fl, " ".join(verdict.values())))
     write(out)
     print("結果を書き戻しました ->", MODEL)
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "trace"))
+    import tracelib                                                        # the same results in the traceability ledger
+    rec = []
+    for c in cases:
+        for k, vc in (("R1", "VC_BASE_R1"), ("R2", "VC_BASE_R2"), ("R3", "VC_BASE_R2")):
+            v = out["pv|%s|%s" % (c, k)]
+            rec.append(dict(id="RES_%s_%s_%s" % (B.NAME.upper(), c.upper(), k), case=vc, outcome="pass" if v.startswith("OK") else "fail",
+                            title="%s：%s" % (B.CASES[c][0], k), value="%s：%s（%d 回ずつ）" % (B.CASES[c][0], v, n)))
+    print("->", tracelib.record("run_sim_" + B.NAME, rec, depends=["SIM_LAP", "DES_CTRL_V4", "DES_CASES"]))

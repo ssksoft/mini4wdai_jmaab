@@ -1,0 +1,180 @@
+[
+ {
+  "id": "RES_P_G26",
+  "case": "VC_P_G26",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_G26_01": "pass",
+   "PSR_V_G26_02": "pass",
+   "PSR_C_02": "pass",
+   "PSR_C_03": "pass",
+   "PSR_C_04": "pass",
+   "PSR_C_05": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "laps": 26.55,
+   "laps_p10": 26,
+   "outs": 0,
+   "dnf": 0,
+   "ran": 1
+  },
+  "title": "プラットフォーム GAT2026",
+  "value": "平均 26.55 周（下位 10% 26 周）、コースアウト 平均 0.00 回、転倒 0 / 40 回（調整：high=2.18 mid=3.1 small=4.07 curve=3.85）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_platform",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "VC_P_G26": "de0fe900",
+   "PSR_V_G26_01": "582aec18",
+   "PSR_V_G26_02": "abd1f2f3",
+   "PSR_C_02": "52b8861b",
+   "PSR_C_03": "9b12fe32",
+   "PSR_C_04": "91048f4b",
+   "PSR_C_05": "503a2425"
+  }
+ },
+ {
+  "id": "RES_P_F26",
+  "case": "VC_P_F26",
+  "outcome": "fail",
+  "verdicts": {
+   "PSR_V_F26_01": "fail",
+   "PSR_V_F26_02": "pass",
+   "PSR_C_02": "fail",
+   "PSR_C_03": "pass",
+   "PSR_C_04": "pass",
+   "PSR_C_05": "fail"
+  },
+  "values": {
+   "runs": 40,
+   "laps": 26.95,
+   "laps_p10": 24,
+   "outs": 0.93,
+   "dnf": 0,
+   "ran": 1
+  },
+  "title": "プラットフォーム FSS2026",
+  "value": "平均 26.95 周（下位 10% 24 周）、コースアウト 平均 0.93 回、転倒 0 / 40 回（調整：high=2.18 mid=3.1 small=3.95 curve=3.98）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_platform",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "VC_P_F26": "6ed929a0",
+   "PSR_V_F26_01": "53a23206",
+   "PSR_V_F26_02": "59182f1b",
+   "PSR_C_02": "52b8861b",
+   "PSR_C_03": "9b12fe32",
+   "PSR_C_04": "91048f4b",
+   "PSR_C_05": "503a2425"
+  }
+ },
+ {
+  "id": "RES_P_F26_FINAL",
+  "case": "VC_P_F26_FINAL",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_F26_02": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "laps": 25.23,
+   "laps_p10": 24,
+   "outs": 0.72,
+   "dnf": 0,
+   "ran": 1
+  },
+  "title": "プラットフォーム FSS2026_final",
+  "value": "平均 25.23 周（下位 10% 24 周）、コースアウト 平均 0.72 回、転倒 0 / 40 回（調整：high=2.18 mid=3.1 small=3.95 curve=3.98）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_platform",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "VC_P_F26_FINAL": "c47614eb",
+   "PSR_V_F26_02": "59182f1b"
+  }
+ },
+ {
+  "id": "RES_P_F25_STOP",
+  "case": "VC_P_F25_STOP",
+  "outcome": "fail",
+  "verdicts": {
+   "PSR_V_F25_01": "fail",
+   "PSR_V_F25_03": "fail",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 52.8,
+   "fails": 1,
+   "stop_mm": 49.0,
+   "t3": 21.76,
+   "ran": 1
+  },
+  "title": "プラットフォーム FSS2025_stop",
+  "value": "平均 52.8 点、止まる位置のずれ 中央値 49.0 mm、3 周 21.76 秒、コースアウト 1 / 40 回（調整：high=2.23 mid=3.01 small=4 curve=3.9 A_STOP=1.2）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_platform",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "VC_P_F25_STOP": "377de3d2",
+   "PSR_V_F25_01": "9e20e3c8",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_P_F25_RALLY",
+  "case": "VC_P_F25_RALLY",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_F25_02": "pass",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 98.6,
+   "fails": 0,
+   "err_s": 0.041,
+   "ran": 1
+  },
+  "title": "プラットフォーム FSS2025_rally",
+  "value": "平均 98.6 点、目標とのずれ 平均 0.041 秒、コースアウト 0 / 40 回（調整：high=2.04 mid=2.91 small=4 curve=3.9）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_platform",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "VC_P_F25_RALLY": "18311244",
+   "PSR_V_F25_02": "6267f57b",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_P_MAP",
+  "case": "VC_P_MAP",
+  "title": "練習走行で地図ができる",
+  "verdicts": {
+   "PSR_C_01": "pass"
+  },
+  "values": {
+   "map_err": 0.0179
+  },
+  "outcome": "pass",
+  "value": "地図の 1 周の長さ GAT2026 23.77 m, FSS2026 23.67 m, FSS2025 23.77 m（本当は 23.35 m）、カーブ 6, 6, 6 個",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_platform",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "VC_P_MAP": "e6e937e1",
+   "PSR_C_01": "4e8e36fe"
+  }
+ }
+]

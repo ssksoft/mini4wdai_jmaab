@@ -1,0 +1,11 @@
+﻿alt,event,runs,score,fails,stop_mm,t3,err_s,tuned,run_score80,run_no_out
+採用中,stop,40,52.8,1,49.0,21.76,,,,
+採用中,rally,40,98.6,0,,,0.041,,,
+A,stop,40,52.8,1,49.0,21.76,,high=2.23 mid=3.01 small=4 curve=3.9 a_stop=1.2,0.0,0.975
+A,rally,40,98.6,0,,,0.041,high=2.04 mid=2.91 small=4 curve=3.9,1.0,1.0
+B,stop,40,67.4,0,8.0,23.69,,high=2.04 mid=3.1 small=4 curve=3.9,0.3,1.0
+B,rally,40,96.5,1,,,0.032,high=2.23 mid=2.91 small=4 curve=3.9 pace=1.08,0.975,0.975
+C,stop,40,54.9,0,54.0,21.34,,high=2.23 mid=3.1 small=4 curve=3.9 a_stop=1.8,0.025,1.0
+C,rally,40,98.5,0,,,0.045,high=2.04 mid=3.1 small=4 curve=3.9,1.0,1.0
+D,stop,40,90.3,0,2.0,24.83,,high=2.16 mid=3.1 small=4 curve=3.78 margin=0.04 v_creep=0.04,0.975,1.0
+D,rally,40,98.5,0,,,0.045,high=2.04 mid=3.1 small=4 curve=3.9,1.0,1.0

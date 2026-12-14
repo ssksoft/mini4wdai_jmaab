@@ -1,0 +1,149 @@
+[
+ {
+  "id": "RES_D_G26",
+  "case": "VC_D_G26",
+  "outcome": "pass",
+  "verdicts": {
+   "DSR_G26_01": "pass",
+   "DSR_G26_02": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "laps": 26.62,
+   "laps_p10": 26,
+   "outs": 0.05,
+   "dnf": 0,
+   "ran": 1
+  },
+  "title": "専用設計 GAT2026",
+  "value": "平均 26.62 周（下位 10% 26 周）、コースアウト 平均 0.05 回、転倒 0 / 40 回（調整：slope=2.18 lc=3.1 wave=3.95 curve=3.85）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_dedicated",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_D_GAT2026": "cf0e64aa",
+   "IMPL_D_FSS2026": "55ae47f7",
+   "IMPL_D_FSS2025": "bb015e78",
+   "VC_D_G26": "07071f9b",
+   "DSR_G26_01": "094499ed",
+   "DSR_G26_02": "58964ac3"
+  }
+ },
+ {
+  "id": "RES_D_F26",
+  "case": "VC_D_F26",
+  "outcome": "pass",
+  "verdicts": {
+   "DSR_F26_01": "pass",
+   "DSR_F26_02": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "laps": 28.15,
+   "laps_p10": 27,
+   "outs": 0.3,
+   "dnf": 0,
+   "ran": 1
+  },
+  "title": "専用設計 FSS2026",
+  "value": "平均 28.15 周（下位 10% 27 周）、コースアウト 平均 0.30 回、転倒 0 / 40 回（調整：slope=2.18 lc=3.2 wave=4.2 curve=3.98）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_dedicated",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_D_GAT2026": "cf0e64aa",
+   "IMPL_D_FSS2026": "55ae47f7",
+   "IMPL_D_FSS2025": "bb015e78",
+   "VC_D_F26": "789d16cc",
+   "DSR_F26_01": "74ef3653",
+   "DSR_F26_02": "cee40227"
+  }
+ },
+ {
+  "id": "RES_D_F26_FINAL",
+  "case": "VC_D_F26_FINAL",
+  "outcome": "pass",
+  "verdicts": {
+   "DSR_F26_02": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "laps": 25.9,
+   "laps_p10": 25,
+   "outs": 0.12,
+   "dnf": 0,
+   "ran": 1
+  },
+  "title": "専用設計 FSS2026_final",
+  "value": "平均 25.90 周（下位 10% 25 周）、コースアウト 平均 0.12 回、転倒 0 / 40 回（調整：slope=2.18 lc=3.2 wave=4.2 curve=3.98）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_dedicated",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_D_GAT2026": "cf0e64aa",
+   "IMPL_D_FSS2026": "55ae47f7",
+   "IMPL_D_FSS2025": "bb015e78",
+   "VC_D_F26_FINAL": "9cd02d5c",
+   "DSR_F26_02": "cee40227"
+  }
+ },
+ {
+  "id": "RES_D_F25_STOP",
+  "case": "VC_D_F25_STOP",
+  "outcome": "fail",
+  "verdicts": {
+   "DSR_F25_01": "fail",
+   "DSR_F25_03": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 59.3,
+   "fails": 0,
+   "stop_mm": 41.0,
+   "t3": 21.56,
+   "ran": 1
+  },
+  "title": "専用設計 FSS2025_stop",
+  "value": "平均 59.3 点、止まる位置のずれ 中央値 41.0 mm、3 周 21.56 秒、コースアウト 0 / 40 回（調整：slope=2.04 lc=3.1 wave=4 curve=3.9 A_STOP=1.8）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_dedicated",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_D_GAT2026": "cf0e64aa",
+   "IMPL_D_FSS2026": "55ae47f7",
+   "IMPL_D_FSS2025": "bb015e78",
+   "VC_D_F25_STOP": "0d1aa5ea",
+   "DSR_F25_01": "9b57fb79",
+   "DSR_F25_03": "86d843da"
+  }
+ },
+ {
+  "id": "RES_D_F25_RALLY",
+  "case": "VC_D_F25_RALLY",
+  "outcome": "pass",
+  "verdicts": {
+   "DSR_F25_02": "pass",
+   "DSR_F25_03": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 98.2,
+   "fails": 0,
+   "err_s": 0.055,
+   "ran": 1
+  },
+  "title": "専用設計 FSS2025_rally",
+  "value": "平均 98.2 点、目標とのずれ 平均 0.055 秒、コースアウト 0 / 40 回（調整：slope=1.97 lc=3.1 wave=4 curve=3.67）",
+  "date": "2026-12-11 14:20",
+  "producer": "strategy_dedicated",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_D_GAT2026": "cf0e64aa",
+   "IMPL_D_FSS2026": "55ae47f7",
+   "IMPL_D_FSS2025": "bb015e78",
+   "VC_D_F25_RALLY": "13c99c5f",
+   "DSR_F25_02": "71e1120c",
+   "DSR_F25_03": "86d843da"
+  }
+ }
+]

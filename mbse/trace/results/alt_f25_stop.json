@@ -1,0 +1,270 @@
+[
+ {
+  "id": "RES_ALT_A_F25_STOP",
+  "case": "VC_ALT_A_F25_STOP",
+  "title": "A 値の探し直し：種目 1",
+  "outcome": "fail",
+  "verdicts": {
+   "PSR_V_F25_01": "fail",
+   "PSR_V_F25_03": "fail",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 52.8,
+   "fails": 1,
+   "stop_mm": 49.0,
+   "t3": 21.76,
+   "ran": 1,
+   "run_score80": 0.0,
+   "run_no_out": 0.975
+  },
+  "value": "平均 52.8 点、止まる位置のずれ 中央値 49.0 mm、3 周 21.76 秒、コースアウト 1 / 40 回、80 点以上の走行 0%（調整：high=2.23 mid=3.01 small=4 curve=3.9 a_stop=1.2）",
+  "compliance": "7/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_A_F25_STOP": "1c52ba5d",
+   "PSR_V_F25_01": "9e20e3c8",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_A_F25_RALLY",
+  "case": "VC_ALT_A_F25_RALLY",
+  "title": "A 値の探し直し：種目 2",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_F25_02": "pass",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 98.6,
+   "fails": 0,
+   "err_s": 0.041,
+   "ran": 1,
+   "run_score80": 1.0,
+   "run_no_out": 1.0
+  },
+  "value": "平均 98.6 点、目標とのずれ 平均 0.041 秒、コースアウト 0 / 40 回、80 点以上の走行 100%（調整：high=2.04 mid=2.91 small=4 curve=3.9）",
+  "compliance": "7/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_A_F25_RALLY": "f3beaf1b",
+   "PSR_V_F25_02": "6267f57b",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_B_F25_STOP",
+  "case": "VC_ALT_B_F25_STOP",
+  "title": "B スタートの線のセンサー：種目 1",
+  "outcome": "fail",
+  "verdicts": {
+   "PSR_V_F25_01": "fail",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 67.4,
+   "fails": 0,
+   "stop_mm": 8.0,
+   "t3": 23.69,
+   "ran": 1,
+   "run_score80": 0.3,
+   "run_no_out": 1.0
+  },
+  "value": "平均 67.4 点、止まる位置のずれ 中央値 8.0 mm、3 周 23.69 秒、コースアウト 0 / 40 回、80 点以上の走行 30%（調整：high=2.04 mid=3.1 small=4 curve=3.9）",
+  "compliance": "7/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_B_F25_STOP": "bb615254",
+   "PSR_V_F25_01": "9e20e3c8",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_B_F25_RALLY",
+  "case": "VC_ALT_B_F25_RALLY",
+  "title": "B スタートの線のセンサー：種目 2",
+  "outcome": "fail",
+  "verdicts": {
+   "PSR_V_F25_02": "pass",
+   "PSR_V_F25_03": "fail",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 96.5,
+   "fails": 1,
+   "err_s": 0.032,
+   "ran": 1,
+   "run_score80": 0.975,
+   "run_no_out": 0.975
+  },
+  "value": "平均 96.5 点、目標とのずれ 平均 0.032 秒、コースアウト 1 / 40 回、80 点以上の走行 98%（調整：high=2.23 mid=2.91 small=4 curve=3.9 pace=1.08）",
+  "compliance": "7/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_B_F25_RALLY": "09b8458f",
+   "PSR_V_F25_02": "6267f57b",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_C_F25_STOP",
+  "case": "VC_ALT_C_F25_STOP",
+  "title": "C 車輪の回転センサー：種目 1",
+  "outcome": "fail",
+  "verdicts": {
+   "PSR_V_F25_01": "fail",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 54.9,
+   "fails": 0,
+   "stop_mm": 54.0,
+   "t3": 21.34,
+   "ran": 1,
+   "run_score80": 0.025,
+   "run_no_out": 1.0
+  },
+  "value": "平均 54.9 点、止まる位置のずれ 中央値 54.0 mm、3 周 21.34 秒、コースアウト 0 / 40 回、80 点以上の走行 2%（調整：high=2.23 mid=3.1 small=4 curve=3.9 a_stop=1.8）",
+  "compliance": "8/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_C_F25_STOP": "677a3e04",
+   "PSR_V_F25_01": "9e20e3c8",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_C_F25_RALLY",
+  "case": "VC_ALT_C_F25_RALLY",
+  "title": "C 車輪の回転センサー：種目 2",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_F25_02": "pass",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 98.5,
+   "fails": 0,
+   "err_s": 0.045,
+   "ran": 1,
+   "run_score80": 1.0,
+   "run_no_out": 1.0
+  },
+  "value": "平均 98.5 点、目標とのずれ 平均 0.045 秒、コースアウト 0 / 40 回、80 点以上の走行 100%（調整：high=2.04 mid=3.1 small=4 curve=3.9）",
+  "compliance": "8/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_C_F25_RALLY": "90053df2",
+   "PSR_V_F25_02": "6267f57b",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_D_F25_STOP",
+  "case": "VC_ALT_D_F25_STOP",
+  "title": "D 線のセンサー＋回転センサー：種目 1",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_F25_01": "pass",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 90.3,
+   "fails": 0,
+   "stop_mm": 2.0,
+   "t3": 24.83,
+   "ran": 1,
+   "run_score80": 0.975,
+   "run_no_out": 1.0
+  },
+  "value": "平均 90.3 点、止まる位置のずれ 中央値 2.0 mm、3 周 24.83 秒、コースアウト 0 / 40 回、80 点以上の走行 98%（調整：high=2.16 mid=3.1 small=4 curve=3.78 margin=0.04 v_creep=0.04）",
+  "compliance": "9/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_D_F25_STOP": "ae45fe16",
+   "PSR_V_F25_01": "9e20e3c8",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ },
+ {
+  "id": "RES_ALT_D_F25_RALLY",
+  "case": "VC_ALT_D_F25_RALLY",
+  "title": "D 線のセンサー＋回転センサー：種目 2",
+  "outcome": "pass",
+  "verdicts": {
+   "PSR_V_F25_02": "pass",
+   "PSR_V_F25_03": "pass",
+   "PSR_C_04": "pass"
+  },
+  "values": {
+   "runs": 40,
+   "score": 98.5,
+   "fails": 0,
+   "err_s": 0.045,
+   "ran": 1,
+   "run_score80": 1.0,
+   "run_no_out": 1.0
+  },
+  "value": "平均 98.5 点、目標とのずれ 平均 0.045 秒、コースアウト 0 / 40 回、80 点以上の走行 100%（調整：high=2.04 mid=3.1 small=4 curve=3.9）",
+  "compliance": "9/12",
+  "date": "2026-12-11 14:23",
+  "producer": "alt_f25_stop",
+  "versions": {
+   "SIM_AIFT_EVAL": "0482bec3",
+   "IMPL_PF": "07bd1577",
+   "IMPL_ALT": "b76794cc",
+   "VC_ALT_D_F25_RALLY": "0aa44ccc",
+   "PSR_V_F25_02": "6267f57b",
+   "PSR_V_F25_03": "56b6e384",
+   "PSR_C_04": "91048f4b"
+  }
+ }
+]

@@ -1,0 +1,1 @@
+{"plan": {"vc": [3.6, 4.2, 4.2, 4.2, 4.2, 3.45, 3.6, 3.3], "vr": [null, 3.7, null, null, null, null, null, null], "vx": [null, null, null, null, null, 3.9, null, null], "vs": [4.6, 4.6, 4.6, 4.6, 4.6, 4.6, 4.6, 4.6]}, "layout": "LC_UP,LC_DOWN,S,S,S,R,R,S,R,R,S,S,S,S,S,R,R,S,R,R", "rot": 1, "cost": 1.0751640202668784}

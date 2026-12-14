@@ -11,7 +11,7 @@
   - 実際の記録間隔、欠けたサンプル数
   - 静止中の基板の傾き（重力の向き）
   - 各周の時間：走り出してからの向き（ジャイロ Z を積分）が 360° 回るごとに 1 周とみなす
-    （スタート位置に関係なく使える。コースは右回りなので向きはマイナスに進む）
+    （スタート位置に関係なく使える。右回りは向きがマイナス、逆走はプラスに進む。どちらかは最後の向きで決める）
   - 登り口ブレーキ（モード 4）・手前ブレーキ（モード 3）の時刻と向き
   - 終わり方：planned（予定どおり時間で停止）／ courseout（大きな衝撃のあと転覆・停止）／
     stalled（全力の指示なのに 1.2 秒間ほとんど曲がらない＝止まっている）／ early_stop（予定より早く記録が終わった）
@@ -71,13 +71,14 @@ def analyze(path, run_s=None):
     for i in range(1, len(t)):
         psi[i] = psi[i - 1] + (yaw[i] * (t[i] - t[i - 1]) if running[i] else 0.0)
 
-    # 周の時間：向きが 360° 回るごと
+    # 周の時間：向きが 360° 回るごと（右回りは向きがマイナス、逆走＝左回りはプラスに進む）
     t_run0 = t[np.argmax(running)] if running.any() else None
-    laps, next_b, t_prev = [], -360.0, t_run0
+    turn = -1.0 if psi[-1] <= 0 else 1.0
+    laps, next_b, t_prev = [], 360.0, t_run0
     for i in np.where(running)[0]:
-        if psi[i] <= next_b:
+        if turn * psi[i] >= next_b:
             laps.append(round(float(t[i] - t_prev), 3))
-            t_prev, next_b = t[i], next_b - 360.0
+            t_prev, next_b = t[i], next_b + 360.0
 
     # ブレーキの記録
     events = []
